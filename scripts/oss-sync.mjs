@@ -15,13 +15,14 @@
  * directory belonging to the project's own slug.
  */
 
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
 
-import { listDocFiles, normaliseDoc } from "./normalise-docs.mjs";
+import { assertMdx, listDocFiles, normaliseDoc } from "./normalise-docs.mjs";
 
 const SUPPORTED_SCHEMA = 1;
 const SUPPORTED_MDX = 1;
@@ -105,12 +106,11 @@ function validateMdx(filePath, { requireTitle }) {
       );
     }
   }
-  // Project-relative asset references must exist.
-  for (const match of withoutCode.matchAll(/["(](\.\/assets\/[^")\s]+)[")]/g)) {
-    const assetRelative = match[1].replace(/^\.\//, "");
-    return assetRelative; // collected by caller
+  try {
+    assertMdx(source);
+  } catch (error) {
+    fail(`${filePath} is not valid MDX: ${error.message}`);
   }
-  return null;
 }
 
 /** Stable digest of every snapshot file except .provenance.json. */
@@ -202,13 +202,11 @@ function main() {
   collect(landingPath, true);
   const docs = collectDocs({ manifest, projectPath, sitePath });
   if (!docs.has("index.mdx")) fail(`Documentation must include an index entrance: ${manifest.slug}`);
-  for (const asset of referencedAssets) {
-    if (!assetsPath || !existsSync(path.join(assetsPath, asset))) {
-      fail(`Referenced asset does not exist: ./assets/${asset}`);
-    }
-  }
 
-  // Build the snapshot — scoped strictly to this project's own slug.
+  // Build it aside, so a page that fails leaves the published snapshot alone.
+  const stagingDir = mkdtempSync(path.join(tmpdir(), "oss-snapshot-"));
+  process.on("exit", () => rmSync(stagingDir, { recursive: true, force: true }));
+
   const outRoot = path.resolve(args.out);
   const snapshotDir = path.join(outRoot, manifest.slug);
   const previousDigest = existsSync(snapshotDir) ? snapshotDigest(snapshotDir) : null;
@@ -220,22 +218,27 @@ function main() {
   } catch {
     previousProvenance = null;
   }
-  rmSync(snapshotDir, { recursive: true, force: true });
-  mkdirSync(snapshotDir, { recursive: true });
-
   writeFileSync(
-    path.join(snapshotDir, "manifest.json"),
+    path.join(stagingDir, "manifest.json"),
     JSON.stringify(manifest, null, 2) + "\n",
   );
-  cpSync(landingPath, path.join(snapshotDir, "landing.mdx"));
+  cpSync(landingPath, path.join(stagingDir, "landing.mdx"));
   for (const [file, contents] of docs) {
-    const target = path.join(snapshotDir, "docs", file);
+    const target = path.join(stagingDir, "docs", file);
     mkdirSync(path.dirname(target), { recursive: true });
     writeFileSync(target, contents);
     collect(target, true);
   }
-  if (assetsPath) cpSync(assetsPath, path.join(snapshotDir, "assets"), { recursive: true });
-  if (demoPath) cpSync(demoPath, path.join(snapshotDir, "demo"), { recursive: true });
+  for (const asset of referencedAssets) {
+    if (!assetsPath || !existsSync(path.join(assetsPath, asset))) {
+      fail(`Referenced asset does not exist: ./assets/${asset}`);
+    }
+  }
+  if (assetsPath) cpSync(assetsPath, path.join(stagingDir, "assets"), { recursive: true });
+  if (demoPath) cpSync(demoPath, path.join(stagingDir, "demo"), { recursive: true });
+
+  rmSync(snapshotDir, { recursive: true, force: true });
+  cpSync(stagingDir, snapshotDir, { recursive: true });
 
   let sourceCommit = args.commit;
   if (!sourceCommit) {

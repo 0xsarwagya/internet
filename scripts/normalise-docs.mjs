@@ -70,10 +70,26 @@ function resolveLink(href, { file, pages, docsPath, repository }) {
   return `${repository}/blob/HEAD/${repositoryPath}${hash}`;
 }
 
+/** HTML does not survive as MDX, so a page may only hide comments in it. */
+function withoutComments(node, file) {
+  if (!node.children) return node;
+  const children = node.children.filter((child) => {
+    if (child.type !== "html") return true;
+    if (/^<!--[\s\S]*-->$/.test(child.value.trim())) return false;
+    throw new Error(`${file} contains HTML, which these docs cannot show: ${child.value}`);
+  });
+  return { ...node, children: children.map((child) => withoutComments(child, file)) };
+}
+
+/** Throws when a page would not build. */
+export function assertMdx(source) {
+  mdxReader.parse(source);
+}
+
 function readTree(source, file) {
   const reader = file.endsWith(".mdx") ? mdxReader : markdownReader;
-  const tree = reader.parse(source);
-  tree.children = tree.children.filter(({ type }) => type !== "html" && type !== "yaml");
+  const tree = withoutComments(reader.parse(source), file);
+  tree.children = tree.children.filter(({ type }) => type !== "yaml");
   return tree;
 }
 
