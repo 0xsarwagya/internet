@@ -29,6 +29,7 @@ This is the personal site of the software engineer Sarwagya Singh (Wikidata Q140
 
 - Every page has a Markdown version: add \`.md\` to its address, or send \`Accept: text/markdown\`.
 - [Content API](${SITE.url}/api/content): every page as JSON, with dates and both addresses.
+- [API guide](${SITE.url}/developers.md) and [OpenAPI description](${SITE.url}/openapi.json): endpoints, examples and errors. No key needed.
 - [Full text](${SITE.url}/llms-full.txt): every page in one file.
 - [RSS](${SITE.url}/feed.xml): new writing and notes.`;
 

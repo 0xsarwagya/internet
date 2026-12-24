@@ -76,6 +76,30 @@ async function checkUnknown(path) {
   check(markdown.headers.get("content-type")?.startsWith("text/markdown"), `${path}: 404 is not Markdown`);
 }
 
+async function checkProblem({ path, method, status, code }) {
+  const response = await request(path, { method });
+  check(response.status === status, `${method} ${path}: ${response.status}`);
+  check(response.headers.get("content-type") === "application/problem+json", `${method} ${path}: wrong type`);
+  check(status !== 405 || response.headers.get("allow") === "GET, HEAD", `${method} ${path}: no Allow`);
+  const problem = await response.json().catch(() => ({}));
+  check(problem.code === code && problem.resolution, `${method} ${path}: not a problem body`);
+}
+
+function checkAgainstSchema(schema, entry, label) {
+  const { required, properties } = schema;
+  check(required.every((key) => key in entry), `${label}: lacks a required field`);
+  check(Object.keys(entry).every((key) => key in properties), `${label}: has a field the OpenAPI file lacks`);
+  check(!entry.kind || properties.kind.enum.includes(entry.kind), `${label}: unknown kind ${entry.kind}`);
+}
+
+async function checkOperation([template, { get }]) {
+  const path = (get.parameters ?? []).reduce((url, { name, example }) => url.replace(`{${name}}`, example), template);
+  const response = await request(path);
+  const [contentType] = Object.keys(get.responses[200].content);
+  check(response.status === 200, `${path}: ${response.status}`);
+  check(response.headers.get("content-type")?.startsWith(contentType), `${path}: not ${contentType}`);
+}
+
 async function checkFile([path, contentType]) {
   const response = await request(path, { headers: { Accept: "text/markdown, */*" } });
   check(response.status === 200, `${path}: ${response.status}`);
@@ -93,13 +117,27 @@ const FILES = [
   ["/llms.txt", "text/plain"],
   ["/llms-full.txt", "text/plain"],
   ["/feed.xml", "application/rss+xml"],
+  ["/openapi.json", "application/json"],
+  ["/api/content", "application/json"],
   ["/og", "image/png"],
   ["/og/writing", "image/png"],
   ["/icon.svg", "image/svg+xml"],
 ];
 const UNKNOWN = ["/nope", "/writing/nope", "/open-source/nope/docs", "/__proto__", "/constructor"];
 
-const { documents } = await (await request("/api/content")).json();
+const PROBLEMS = [
+  { path: "/api", method: "GET", status: 404, code: "not_found" },
+  { path: "/api/nope", method: "GET", status: 404, code: "not_found" },
+  { path: "/api/content/nope", method: "POST", status: 404, code: "not_found" },
+  { path: "/api/content", method: "POST", status: 405, code: "method_not_allowed" },
+  { path: "/api/content", method: "DELETE", status: 405, code: "method_not_allowed" },
+];
+
+const contentList = await (await request("/api/content")).json();
+const { documents } = contentList;
+const { paths, components } = await (await request("/openapi.json")).json();
+checkAgainstSchema(components.schemas.ContentList, contentList, "content API");
+for (const document of documents) checkAgainstSchema(components.schemas.Document, document, document.url);
 const sitemap = await (await request("/sitemap.xml")).text();
 const listed = [...sitemap.matchAll(/<loc>([^<]+)/g)].map(([, url]) => url.replace(/\/$/, ""));
 check(listed.length === documents.length, "sitemap and content API differ in length");
@@ -110,6 +148,8 @@ await runAll([
   ...documents.map((document) => () => checkHtml(document)),
   ...documents.map((document) => () => checkMarkdown(document)),
   ...UNKNOWN.map((path) => () => checkUnknown(path)),
+  ...PROBLEMS.map((problem) => () => checkProblem(problem)),
+  ...Object.entries(paths).map((operation) => () => checkOperation(operation)),
   ...FILES.map((file) => () => checkFile(file)),
 ]);
 await runAll([...localLinks].map((link) => () => checkLink(link)));
