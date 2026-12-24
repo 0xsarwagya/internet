@@ -27,6 +27,8 @@ export type WorkshopProject = ProjectManifest & {
 export type DocEntry = {
   /** Route segments below /docs, e.g. ["guides", "notifications"]. Empty = index. */
   segments: string[];
+  /** Path below docs/ without its extension, e.g. "guides/index". */
+  file: string;
   section: string;
   sectionLabel: string;
   title: string;
@@ -163,10 +165,7 @@ export function getDocs(slug: string): DocEntry[] {
         walk(full, [...segments, entry]);
       } else if (entry.endsWith(".mdx")) {
         const name = path.basename(entry, ".mdx");
-        const docSegments =
-          name === "index" && segments.length === 0
-            ? []
-            : [...segments, name];
+        const docSegments = name === "index" ? segments : [...segments, name];
         const data = matter(readFileSync(full, "utf8")).data as {
           title?: string;
           description?: string;
@@ -177,9 +176,10 @@ export function getDocs(slug: string): DocEntry[] {
             `Documentation page is missing a "title" in its frontmatter: ${full}`,
           );
         }
-        const section = docSegments.length > 1 ? (docSegments[0] ?? "") : "";
+        const section = segments[0] ?? "";
         entries.push({
           segments: docSegments,
+          file: [...segments, name].join("/"),
           section,
           sectionLabel: sectionLabel(section),
           title: data.title,

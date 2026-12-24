@@ -22,6 +22,9 @@ for (const [before, after] of MOVED) {
 }
 
 const WORKSHOP: [string, string][] = [
+  ["./agent-skills", "/open-source/ghost/docs/guides/agent-skills"],
+  ["../mcp.mdx#use", "/open-source/ghost/docs/mcp#use"],
+  ["../concepts/index.mdx", "/open-source/ghost/docs/concepts"],
   ["/docs/guides", "/open-source/ghost/docs/guides"],
   ["/ghost/demo", "/open-source/ghost/demo"],
   ["assets/flow.svg", "/oss-assets/ghost/flow.svg"],
@@ -30,5 +33,5 @@ const WORKSHOP: [string, string][] = [
 
 for (const [before, after] of WORKSHOP) {
   test(`workshop ${before} becomes ${after}`, () =>
-    assert.equal(resolveWorkshopHref(before, "ghost"), after));
+    assert.equal(resolveWorkshopHref(before, "ghost/docs/guides/start.mdx"), after));
 }

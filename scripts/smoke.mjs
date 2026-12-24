@@ -49,6 +49,7 @@ async function checkHtml({ url, title }) {
   check(/<meta name="description" content="[^"]{20,}/.test(html), `${path}: description missing`);
   check(html.includes('property="og:image"'), `${path}: og:image missing`);
   check(!/href="https:\/\/(eng|bakaiti|oss|me|nonlinear)\.sarwagya\.wtf/.test(html), `${path}: links an old site`);
+  check(!/<a [^>]*?href="\.{1,2}\//.test(html), `${path}: has an unresolved relative link`);
   checkHeadings(html, path);
   collectLinks(html, path);
   check(title.length > 0, `${path}: title missing`);
@@ -63,7 +64,7 @@ async function checkMarkdown({ url, markdownUrl }) {
   const prose = twin.replace(/^(`{3,}).*?^\1/gms, "");
   check((prose.match(/^# /gm) ?? []).length === 1, `${path}: Markdown needs one h1`);
   check(!/^<\/?[A-Z]/m.test(prose), `${path}: Markdown still has components`);
-  check(!/\]\(\//.test(prose), `${path}: Markdown has relative links`);
+  check(!/\]\(\.{0,2}\//.test(prose), `${path}: Markdown has relative links`);
 }
 
 async function checkUnknown(path) {

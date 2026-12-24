@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props) {
 export default async function DocPage({ params }: Props) {
   const { project, doc } = await findDoc(params);
   const { default: Body } = (await import(
-    `@/content/workshop/${project.slug}/docs/${doc.segments.join("/") || "index"}.mdx`
+    `@/content/workshop/${project.slug}/docs/${doc.file}.mdx`
   )) as { default: React.ComponentType };
   return (
     <>
@@ -54,7 +54,7 @@ export default async function DocPage({ params }: Props) {
         ])}
       />
       <Masthead heading={doc.title} details={<WorkshopNav project={project} />} />
-      <div className="docs frame">
+      <div className="frame">
         <DocsMenu slug={project.slug} current={doc} />
         <article className="min-w-0">
           <div className="prose">
