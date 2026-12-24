@@ -152,7 +152,6 @@
           "total",
           "documents"
         ],
-        "additionalProperties": false,
         "properties": {
           "site": {
             "type": "string",
@@ -187,7 +186,6 @@
           "url",
           "markdownUrl"
         ],
-        "additionalProperties": false,
         "properties": {
           "kind": {
             "type": "string",
@@ -242,7 +240,6 @@
           "code",
           "resolution"
         ],
-        "additionalProperties": false,
         "properties": {
           "title": {
             "type": "string",
@@ -282,7 +279,6 @@
           "markdownUrl",
           "markdown"
         ],
-        "additionalProperties": false,
         "properties": {
           "kind": {
             "type": "string",
