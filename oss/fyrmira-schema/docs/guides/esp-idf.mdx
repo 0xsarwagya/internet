@@ -1,0 +1,49 @@
+---
+title: Use it on ESP-IDF
+description: Register the generated NimBLE service table on an ESP32 and implement its callbacks.
+order: 2
+---
+
+`thermo_nimble.c` builds NimBLE’s service table. You register it once, before the host starts.
+
+## Add the file
+
+```cmake title="main/CMakeLists.txt"
+idf_component_register(
+    SRCS "main.c" "../gen/thermo_nimble.c"
+    INCLUDE_DIRS "../gen"
+    REQUIRES bt nvs_flash
+)
+```
+
+```text title="sdkconfig.defaults"
+CONFIG_BT_ENABLED=y
+CONFIG_BT_BLUEDROID_ENABLED=n
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_SECURITY_ENABLE=y
+```
+
+## Register the table
+
+Call `thermo_nimble_register()` after `nimble_port_init()` and before the host starts.
+
+```c title="main/main.c"
+ESP_ERROR_CHECK(nimble_port_init());
+int error = thermo_nimble_register();
+if (error != 0) {
+	/* stop here: the device would advertise services it cannot serve */
+}
+```
+
+The callbacks and the `_set` and `_notify` functions are the same as on [Zephyr](/docs/guides/zephyr), so application code moves between the two. The repository’s example shares one `station_app.c` across both.
+
+## Build the full example
+
+```sh
+node src/cli.ts examples/station.yaml --out examples/generated
+idf.py -C examples/esp-idf build
+```
+
+<Callout type="note">
+CI builds the NimBLE tables on ESP-IDF v5.5.6 and v6.1.1 but does not run them. The Zephyr tables are also run, on simulated hardware. Test on your own board before you ship.
+</Callout>

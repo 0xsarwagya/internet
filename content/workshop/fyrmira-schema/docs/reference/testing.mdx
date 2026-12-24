@@ -1,0 +1,21 @@
+---
+title: What is tested
+description: >-
+  What CI compiles, what it runs on simulated radios, and what still needs your
+  own board.
+order: 6
+---
+
+| Part                                        | Compiled in CI                     | Run in CI                                                 |
+| ------------------------------------------- | ---------------------------------- | --------------------------------------------------------- |
+| C codecs against the TypeScript client      | Yes, with warnings as errors       | Yes, byte for byte, both ways                             |
+| Zephyr tables, on Zephyr v4.5.0             | nRF52840, nRF5340 and nRF54L15 DKs | Yes, on BabbleSim’s simulated nRF52, nRF5340 and nRF54L15 |
+| NimBLE tables, on ESP-IDF v5.5.6 and v6.1.1 | ESP32                              | No                                                        |
+
+## What the simulated phone does
+
+A second simulated device connects over the simulated radio and uses the tables as a phone would. It reads standard and custom values, tells two temperatures apart, writes and reads back, subscribes and receives a notification, and pairs to unlock an encrypted command. It also has bad writes refused with the right error, including a factory reset with a wrong or used challenge.
+
+## What that does not cover
+
+Simulated radios do not test your antenna, your power budget or a particular phone’s Bluetooth stack. Test on real hardware before you ship.

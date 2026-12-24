@@ -1,7 +1,8 @@
 ---
-title: "Compatibility"
-description: "What CI actually proves, per engine and per runtime."
+title: Compatibility
+description: 'What CI actually proves, per engine and per runtime.'
 order: 3
+source: docs/compatibility.mdx
 ---
 
 Every claim on this page is exercised by CI on every commit — the identity
@@ -65,7 +66,7 @@ most modes — see [identity durability](/ghost/docs/concepts/identity).
 Node 18.17+ works; Node 20+ is what CI runs and what we recommend.
 
 <Callout type="note">
-The protocol test vectors are pinned in the repository and recomputed in
-Node and in all three browser engines on every CI run. If an engine ever
-drifts on encoding or verification, CI catches it before you do.
+  The protocol test vectors are pinned in the repository and recomputed in
+  Node and in all three browser engines on every CI run. If an engine ever
+  drifts on encoding or verification, CI catches it before you do.
 </Callout>

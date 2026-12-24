@@ -1,0 +1,52 @@
+---
+title: "Fyrmira schema compiler: one Bluetooth schema, firmware to app"
+description: "Describe a Bluetooth LE device once in YAML and generate its C header, Zephyr and NimBLE GATT tables, TypeScript client and docs. MIT licensed."
+---
+
+<ProjectHero package="@fyrmira/schema-compiler" status="live">
+Why does one Bluetooth value get described four times, in four places that slowly stop agreeing?
+</ProjectHero>
+
+The firmware has a struct. The GATT table has a UUID. The app has an offset into a byte array. The docs have whatever was true in March. The compiler replaces all four with one line of YAML, and regenerates the rest whenever that line changes.
+
+## One line in
+
+```yaml
+# schema/thermo.yaml
+battery: { standard: battery_level, access: [read, notify] }
+temperature: { standard: temperature, access: [read, notify] }
+interval: { type: u16, unit: "ms", min: 100, max: 60000, access: [read, write] }
+```
+
+## Five files out
+
+| File | What it holds |
+| --- | --- |
+| `thermo.h` | The wire codec for each value, its limits and its GATT flags, in plain C11 |
+| `thermo_zephyr.c` | The GATT table for Zephyr |
+| `thermo_nimble.c` | The GATT table for NimBLE on ESP-IDF |
+| `thermo.ts` | A typed client for your app or dashboard |
+| `thermo.md` | The docs for the device’s Bluetooth interface |
+
+The firmware calls `thermo_temperature_notify(2150)`. The app gets `21.5`. Nobody wrote the byte in between.
+
+## It knows what you already shipped
+
+`check` compares the schema in the field with the one you are about to release, and exits with status 1 when a change would break a phone or a device that is already out there.
+
+```sh
+npx fyrmira-schema check shipped/thermo.yaml schema/thermo.yaml
+```
+
+```text
+breaking: interval now allows 500 to 60000 instead of 100 to 60000, so older apps can write values this firmware refuses
+compatible: mode is new; apps should check the firmware version before using it
+```
+
+## Tested against a radio, not only a type checker
+
+CI compiles the C codecs with warnings as errors and checks that they agree with the TypeScript client byte for byte, both ways. It then runs the Zephyr tables on simulated Nordic chips, with a second simulated device that connects, reads, writes, subscribes and pairs as a phone would. The NimBLE tables are built, not run, and [the docs say so](/docs/reference/testing).
+
+## Free on its own
+
+The compiler is MIT licensed, and the files it generates are yours under any licence. [Fyrmira](https://www.fyrmira.dev/) is the paid starter kit built around it.

@@ -1,0 +1,74 @@
+---
+title: Inbox protocol
+description: >-
+  The files behind questions and statuses in the notch, for writing your own
+  client in any language.
+order: 1
+---
+
+Niche watches one folder and looks for new files every half second.
+
+```text
+~/Library/Application Support/Niche/inbox/
+```
+
+## Files
+
+| File          | Written by | Contents                  |
+| ------------- | ---------- | ------------------------- |
+| `<id>.ask`    | You        | A question                |
+| `<id>.reply`  | Niche      | The answer, as plain text |
+| `<id>.status` | You        | A status, with no reply   |
+
+Niche deletes each `.ask` and `.status` file as it reads it, oldest first. You delete the `.reply` once you have read it. Use a new `id` for each question, such as a UUID.
+
+## A question
+
+Plain text asks for a typed answer:
+
+```text
+What should I call this release?
+```
+
+JSON with `options` shows buttons:
+
+```json
+{ "question": "Deploy to production?", "options": ["Deploy", "Cancel"] }
+```
+
+An empty question is ignored.
+
+## A status
+
+```json
+{ "state": "thinking", "text": "Running tests" }
+```
+
+`state` is `thinking`, `success`, `failure` or `clear`. Anything else is ignored. `text` is optional.
+
+## A client in Python
+
+```python
+import json, pathlib, time, uuid
+
+inbox = pathlib.Path.home() / "Library/Application Support/Niche/inbox"
+
+def ask(question, options=(), timeout_seconds=300):
+    inbox.mkdir(parents=True, exist_ok=True)
+    question_id = str(uuid.uuid4())
+    draft = inbox / f"{question_id}.draft"
+    draft.write_text(json.dumps({"question": question, "options": list(options)}))
+    draft.rename(inbox / f"{question_id}.ask")
+
+    reply = inbox / f"{question_id}.reply"
+    deadline = time.monotonic() + timeout_seconds
+    while time.monotonic() < deadline:
+        if reply.exists():
+            answer = reply.read_text()
+            reply.unlink()
+            return answer
+        time.sleep(0.2)
+    raise TimeoutError(question)
+```
+
+Writing to another name and renaming keeps Niche from reading half a file.

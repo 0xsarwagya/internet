@@ -1,77 +1,42 @@
 ---
-title: "Ontoly - Deterministic Software Graphs"
-description: "Build deterministic Software Graphs from TypeScript repositories for MCP, AI agents, query tooling, validation, and architecture analysis."
-canonical: "https://oss.sarwagya.wtf/ontoly"
-keywords: ["Ontoly", "Software Graph", "TypeScript static analysis", "MCP", "AI coding agents", "Query Engine", "developer tools"]
+title: "Ontoly: a deterministic graph of your source code"
+description: "Compile JavaScript, TypeScript, Python and Go into one Software Graph that agents, MCP clients and tools can query. No embeddings, no guesses."
 ---
 
-<ProjectHero package="@0xsarwagya/ontoly-cli" status="release-candidate">
-Turn a TypeScript repository into a deterministic Software Graph that every developer tool can share.
+<ProjectHero package="@0xsarwagya/ontoly-cli" status="stable">
+Why does every tool read the whole repository again to answer the same question?
 </ProjectHero>
 
-Ontoly is a software intelligence engine. It builds a stable semantic graph of a
-repository so agents, MCP clients, documentation tools, SDK generators,
-architecture tools, and static analyzers can query one source of truth instead
-of repeatedly searching files.
+Agents search files. Documentation tools parse declarations. Architecture tools rebuild dependency graphs. Each one works out a partial picture of the same code, then throws it away.
 
-Ontoly does not call language models. The graph is deterministic, explainable,
-versioned, and portable.
+Ontoly compiles the repository once, into a graph of what exists and how it connects. Then it answers from the graph.
 
-<Install package="@0xsarwagya/ontoly-cli" />
-
-Install the Release Candidate from npm or clone the repository and run:
+## Build it, then ask
 
 ```sh
-git clone https://github.com/0xsarwagya/ontoly.git
-cd ontoly
-corepack enable
-pnpm install --frozen-lockfile
-pnpm build
-pnpm ontoly build examples/basic
+pnpm exec ontoly build .
+pnpm exec ontoly search UserService
+pnpm exec ontoly impact UserRepository
 ```
 
-## The pipeline
+The same source gives the same graph, with the same IDs. That makes it something you can diff, cache and check in CI.
 
-![Ontoly architecture](./assets/architecture-diagram.svg)
+## What reads it
 
-```text
-Repository
-  -> Compiler Frontends
-  -> Semantic Model
-  -> Software Graph
-  -> Query Engine
-  -> MCP, Skills, Docs, SDKs, IDEs, Analysis
-```
+| Consumer | How |
+| --- | --- |
+| You | [The command line](/docs/cli) |
+| Coding agents | [An MCP server](/docs/mcp) and [installable skills](/docs/agent-skills) |
+| Your own tools | [The capability API](/docs/capability-api) and plain JSON |
 
-## What it gives you
+## Three languages, one model
 
-- deterministic Software Graph JSON
-- stable IDs for graph diffing and cache keys
-- TypeScript semantic analysis
-- graph-native diagnostics
-- query APIs for traversal, impact analysis, and dependency lookup
-- MCP capabilities for AI coding agents
-- portable Agent Skills that teach agents to use Ontoly first
-- validation, semantic evaluation, benchmarks, and release gates
+JavaScript and TypeScript go through the TypeScript Compiler API. Python and Go go through tree-sitter. All of them produce the same kinds of node and relationship, so a query does not care which language it lands in.
 
-## Built for agents, not by agents
+## Evidence, not opinion
 
-The Skill layer teaches workflow. MCP exposes structured capabilities. The graph
-itself is still produced by deterministic compiler infrastructure, not model
-output.
+Ontoly never calls a language model and never generates embeddings. Every answer cites the part of the graph it came from and [says how sure it is](/docs/confidence-model). An agent can use Ontoly; Ontoly does not use one.
 
-Browse the public [Agent Skills Catalog](/docs/skills) for install
-commands, capability mappings, and source references for every official Skill.
-
-## Validation-first Release Candidate
-
-Ontoly includes a validation lab, semantic evaluation harness, skill validator,
-package validator, documentation checker, benchmark runner, graph diff tooling,
-and release readiness reports. Release Candidate readiness is based on evidence, not graph
-size.
-
-<ProjectLinks
-  docs="/docs"
-  repository="https://github.com/0xsarwagya/ontoly"
-  package="https://www.npmjs.com/package/@0xsarwagya/ontoly-cli"
-/>
+<Callout type="note">
+It does not see everything. [Known limitations](/docs/known-limitations) lists what the graph leaves out on purpose.
+</Callout>

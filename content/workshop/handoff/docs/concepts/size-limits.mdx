@@ -1,7 +1,8 @@
 ---
-title: "Size limits"
-description: "The physics of QR codes and URLs, measured rather than imagined."
+title: Size limits
+description: 'The physics of QR codes and URLs, measured rather than imagined.'
 order: 3
+source: docs/concepts/size-limits.mdx
 ---
 
 Inline transfer has physical limits, and they are much smaller than the
@@ -19,12 +20,12 @@ characters.
 
 Handoff encodes that reality instead of the specification:
 
-| Constant | Value | Meaning |
-| --- | --- | --- |
+| Constant               | Value                | Meaning                                                       |
+| ---------------------- | -------------------- | ------------------------------------------------------------- |
 | `qrFriendly` threshold | 1,000 artifact chars | past this, offer.qrFriendly is false — link it, don't scan it |
-| default `limit` | 8,192 state bytes | create() rejects bigger state with `PAYLOAD_TOO_LARGE` |
-| hard artifact cap | 32,768 chars | decoder refuses longer input before any allocation |
-| decode output cap | 1 MiB | decompression budget — bombs die mid-stream |
+| default `limit`        | 8,192 state bytes    | create() rejects bigger state with `PAYLOAD_TOO_LARGE`        |
+| hard artifact cap      | 32,768 chars         | decoder refuses longer input before any allocation            |
+| decode output cap      | 1 MiB                | decompression budget — bombs die mid-stream                   |
 
 ## What compression buys
 

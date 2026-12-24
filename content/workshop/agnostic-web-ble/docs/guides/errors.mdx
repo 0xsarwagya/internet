@@ -1,7 +1,8 @@
 ---
-title: "Error Handling"
-description: "Every failure is a typed BluetoothError with a stable code."
+title: Error Handling
+description: Every failure is a typed BluetoothError with a stable code.
 order: 2
+source: docs/guides/errors.mdx
 ---
 
 BLE fails constantly: devices disappear, permissions get denied, connections
@@ -37,21 +38,21 @@ The original runtime error is never destroyed — it is attached as `cause`.
 
 ## Error codes
 
-| Code | Meaning |
-| --- | --- |
-| `UNSUPPORTED` | The runtime cannot perform this operation at all. |
-| `UNAVAILABLE` | No adapter is available in this runtime. |
-| `PERMISSION_DENIED` | The user or runtime refused access. |
-| `DEVICE_NOT_FOUND` | No device matched, or the chooser was dismissed. |
-| `CONNECTION_FAILED` | The GATT connection could not be established. |
-| `DISCONNECTED` | The operation ran against a dropped connection. |
-| `SERVICE_NOT_FOUND` | Service missing or not requested up front. |
-| `CHARACTERISTIC_NOT_FOUND` | Characteristic missing from the service. |
-| `READ_FAILED` / `WRITE_FAILED` | The GATT operation itself failed. |
-| `SUBSCRIPTION_FAILED` | The characteristic does not notify, or the runtime refused. |
-| `TIMEOUT` | The operation was aborted or timed out. |
-| `ADAPTER_ERROR` | The adapter failed internally. |
-| `UNKNOWN` | Anything an adapter could not classify. |
+| Code                           | Meaning                                                     |
+| ------------------------------ | ----------------------------------------------------------- |
+| `UNSUPPORTED`                  | The runtime cannot perform this operation at all.           |
+| `UNAVAILABLE`                  | No adapter is available in this runtime.                    |
+| `PERMISSION_DENIED`            | The user or runtime refused access.                         |
+| `DEVICE_NOT_FOUND`             | No device matched, or the chooser was dismissed.            |
+| `CONNECTION_FAILED`            | The GATT connection could not be established.               |
+| `DISCONNECTED`                 | The operation ran against a dropped connection.             |
+| `SERVICE_NOT_FOUND`            | Service missing or not requested up front.                  |
+| `CHARACTERISTIC_NOT_FOUND`     | Characteristic missing from the service.                    |
+| `READ_FAILED` / `WRITE_FAILED` | The GATT operation itself failed.                           |
+| `SUBSCRIPTION_FAILED`          | The characteristic does not notify, or the runtime refused. |
+| `TIMEOUT`                      | The operation was aborted or timed out.                     |
+| `ADAPTER_ERROR`                | The adapter failed internally.                              |
+| `UNKNOWN`                      | Anything an adapter could not classify.                     |
 
 ## Common failure
 

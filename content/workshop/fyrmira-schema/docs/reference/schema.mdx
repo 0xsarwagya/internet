@@ -1,0 +1,81 @@
+---
+title: Schema fields
+description: >-
+  Every field a characteristic can have, the value types, and the reserved names
+  for services and updates.
+order: 1
+---
+
+A schema has one characteristic per line, named in lower case. Each needs `access`, and either `type` or `standard`.
+
+```yaml
+thresholds: { type: array, items: i16, length: 2, scale: 0.01, unit: "°C", min: -40, max: 85, access: [read, write] }
+```
+
+## Types
+
+| Type                                          | Holds                                      |
+| --------------------------------------------- | ------------------------------------------ |
+| `bool`                                        | On or off                                  |
+| `u8`, `u16`, `u32`, `i8`, `i16`, `i32`, `f32` | A number                                   |
+| `string`                                      | Text, with a required `max` in bytes       |
+| `secret`                                      | Text the app can write and never read back |
+| `enum`                                        | One of a list of names                     |
+| `flags`                                       | Up to 32 named bits                        |
+| `struct`                                      | Several `bool` or number fields            |
+| `array`                                       | Several numbers of one type                |
+| `series`                                      | Samples taken at a fixed interval          |
+| `command`                                     | Nothing: a write runs it                   |
+
+## Fields
+
+| Field         | Applies to                     | Meaning                                                                          |
+| ------------- | ------------------------------ | -------------------------------------------------------------------------------- |
+| `access`      | All                            | Any of `read`, `write`, `write_without_response`, `notify`, `indicate`           |
+| `security`    | All                            | `none`, `encrypted` or `authenticated`. See [Security](/docs/concepts/security). |
+| `unit`        | Numbers, arrays, series        | The unit, such as `"°C"`. It also names the value in the generated code.         |
+| `scale`       | Numbers, arrays, series        | The size of one raw step, such as `0.01`                                         |
+| `min`, `max`  | Numbers, arrays, struct fields | The allowed range, in the unit                                                   |
+| `max`         | `string`, `secret`             | The length in bytes, from 1 to 512. Required.                                    |
+| `values`      | `enum`                         | The names, in order                                                              |
+| `bits`        | `flags`                        | The name of each bit, lowest first                                               |
+| `fields`      | `struct`                       | The fields, in order                                                             |
+| `items`       | `array`, `series`              | The number type of each value                                                    |
+| `length`      | `array`                        | Always this many values                                                          |
+| `max_length`  | `array`, `series`              | Up to this many values                                                           |
+| `interval`    | `series`                       | Milliseconds between samples                                                     |
+| `confirm`     | `command`                      | `true` asks for a fresh challenge first                                          |
+| `description` | All                            | One line, up to 100 characters, shown by generic Bluetooth apps                  |
+| `service`     | Your own values                | The name of another service to put the value in                                  |
+| `uuid`        | Your own values                | A 128-bit UUID, in quotes, to keep an existing one                               |
+
+An `array` takes exactly one of `length` and `max_length`.
+
+### Access by type
+
+- A `secret` takes `[write]` only.
+- A `command` takes `write` or `write_without_response`.
+- A `series` takes `read`, `notify` or `indicate`.
+
+### Struct fields
+
+A field written as a bare type shares the struct’s `scale` and `unit`. A field in braces sets its own:
+
+```yaml
+calibration:
+  type: struct
+  fields:
+    offset: { type: i16, scale: 0.01, unit: "°C", min: -5, max: 5 }
+    gain: { type: f32, min: 0.5, max: 2 }
+  access: [read, write]
+```
+
+## Reserved names
+
+| Line                                              | What it sets                                             |
+| ------------------------------------------------- | -------------------------------------------------------- |
+| `service: { uuid: "…" }`                          | The UUID of the device’s own service                     |
+| `services: { settings: { uuid: "…" } }`           | The UUID of another service of your own                  |
+| `dfu: { transport: mcumgr, bootloader: mcuboot }` | Firmware updates over mcumgr’s SMP service, with MCUboot |
+
+A service without a UUID gets one derived from the device and service names.

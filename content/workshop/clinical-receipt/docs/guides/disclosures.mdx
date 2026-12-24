@@ -1,7 +1,8 @@
 ---
-title: "Selective disclosure"
-description: "Reveal only what is needed; prove it belongs to the whole."
+title: Selective disclosure
+description: Reveal only what is needed; prove it belongs to the whole.
 order: 1
+source: docs/guides/disclosures.mdx
 ---
 
 A regulator asks: "show me the human-review step for this decision."
@@ -37,7 +38,7 @@ claimed root, whether the leaf list rebuilds it byte-for-byte
 
 ## The mode-downgrade rule
 
-The wire envelope's `mode` field is *not* part of the committed form.
+The wire envelope's `mode` field is _not_ part of the committed form.
 An event recorded with `mode: "embedded"` (value visible) can be
 disclosed with `mode: "commitment"` (value hidden) without changing
 the root. The disclosure library does this automatically for events

@@ -1,0 +1,30 @@
+---
+title: Introduction
+description: What the Fyrmira schema compiler generates from one Bluetooth device schema, and where to start.
+order: 1
+---
+
+The Fyrmira schema compiler turns one YAML file that describes a Bluetooth LE device into the code and docs on both sides of the connection.
+
+You write each value once: its type, its unit, its limits, who may read or write it, and how secure it must be. The compiler writes the C header, the GATT tables for Zephyr and NimBLE, a typed TypeScript client and the interface docs.
+
+## What it solves
+
+A Bluetooth value usually lives in four places: a struct in the firmware, an entry in the GATT table, a decoder in the app and a table in the docs. Nothing keeps them in step. A changed scale or a reordered enum compiles on both sides and is wrong on the wire.
+
+With one schema, the change is made once and everything is regenerated. [`check`](/docs/guides/check-changes) then tells you whether the change breaks apps and firmware already in the field.
+
+## What it is not
+
+- It is not a Bluetooth stack. Zephyr or NimBLE runs the radio, and your app brings its own Bluetooth library.
+- It does not scan, connect or bond for you. The client asks for a [transport](/docs/guides/typescript-client) and calls it.
+- It does not hide your firmware. You implement each callback; the generated code only decodes, checks and serves.
+
+## Where to start
+
+1. [Install it and compile a schema](/docs/getting-started/quick-start).
+2. Put the generated table in your firmware, on [Zephyr](/docs/guides/zephyr) or [ESP-IDF](/docs/guides/esp-idf).
+3. Connect the [TypeScript client](/docs/guides/typescript-client) to your Bluetooth library.
+4. Guard your releases with [`check`](/docs/guides/check-changes).
+
+To try it with nothing to install, use the [playground](https://www.fyrmira.dev/playground/).

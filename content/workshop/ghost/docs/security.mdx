@@ -1,7 +1,8 @@
 ---
-title: "Security model"
-description: "The threat model, the XSS boundary, and what Ghost does not prove."
+title: Security model
+description: 'The threat model, the XSS boundary, and what Ghost does not prove.'
 order: 2
+source: docs/security.mdx
 ---
 
 Ghost is smaller than an auth platform. It is not less security-sensitive.
@@ -11,8 +12,8 @@ This page is core product documentation, not a footer.
 
 Ghost authenticates a key, not a person.
 
-A successful verification proves exactly one sentence: *the requester
-possesses an active credential for this ghost ID.* It does not prove a
+A successful verification proves exactly one sentence: _the requester
+possesses an active credential for this ghost ID._ It does not prove a
 human, a device, a unique individual, or the same person as last time —
 only the same Ghost credential state. Everything stronger requires systems
 Ghost deliberately does not include.
@@ -39,18 +40,18 @@ application lets a ghost own.
 
 **Threats Ghost defends against:**
 
-- *Key exfiltration via script.* The key is a non-extractable `CryptoKey`.
+- _Key exfiltration via script._ The key is a non-extractable `CryptoKey`.
   There is no code path — in Ghost or in the platform — that returns the
   raw private bytes to JavaScript.
-- *Replay.* Nonces verify exactly once; challenges expire in minutes.
-- *Cross-site proof reuse.* `audience` is inside the signed bytes; a proof
+- _Replay._ Nonces verify exactly once; challenges expire in minutes.
+- _Cross-site proof reuse._ `audience` is inside the signed bytes; a proof
   for one audience is typed garbage at another.
-- *Consent scope creep.* `action` is inside the signed bytes; a login proof
+- _Consent scope creep._ `action` is inside the signed bytes; a login proof
   cannot authorize a deletion.
-- *Identity spoofing.* The verifier recomputes the ghost ID from the public
+- _Identity spoofing._ The verifier recomputes the ghost ID from the public
   key for legacy identities, or checks the active credential registry for
   stable recoverable identities. The ID field is never trusted by itself.
-- *Cross-origin correlation.* Storage is origin-scoped, so identities are
+- _Cross-origin correlation._ Storage is origin-scoped, so identities are
   pairwise by default.
 
 **Threats Ghost cannot solve alone:** malicious JavaScript running in your

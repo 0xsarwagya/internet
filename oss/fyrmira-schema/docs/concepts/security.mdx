@@ -1,0 +1,41 @@
+---
+title: Security
+description: How the schema declares pairing, write-only secrets and commands that need a fresh confirmation.
+order: 2
+---
+
+Security is part of the schema, and the generated GATT flags make the Bluetooth stack enforce it.
+
+## Levels
+
+| `security` | What the phone must do |
+| --- | --- |
+| `none` | Nothing. The default for everything except a `secret`. |
+| `encrypted` | Pair first. The default for a `secret`. |
+| `authenticated` | Pair in a way that also protects against a man in the middle. |
+
+A secured value that is notified or indicated also secures its subscription.
+
+## Secrets
+
+```yaml
+wifi_key: { type: secret, max: 64, access: [write] }
+```
+
+A `secret` is never read back, so it takes `[write]` only, and it cannot use `security: none`. The generated table clears its buffers once your callback returns.
+
+<Callout type="warning">
+Copy the text of a secret inside the callback, not the pointer. The memory behind it is cleared when the callback returns.
+</Callout>
+
+## Commands that cannot be undone
+
+```yaml
+factory_reset: { type: command, access: [write], security: encrypted, confirm: true }
+```
+
+With `confirm: true`, the phone reads a fresh 8-byte challenge and writes it back to run the command. A stray write or a replayed one does nothing, because each challenge is used up by any write. The client does both steps when you call `factoryReset()`. Asking the person first is still your app’s job.
+
+## Limits are checked in the firmware
+
+The client checks ranges before it writes, but any phone can write any bytes. The generated table decodes each write, refuses a wrong length or a value outside its limits with the matching ATT error, and only then calls your callback.

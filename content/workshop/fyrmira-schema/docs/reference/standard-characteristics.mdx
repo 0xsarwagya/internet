@@ -1,0 +1,42 @@
+---
+title: Standard characteristics
+description: >-
+  The Bluetooth SIG characteristics the compiler knows, and how to repeat one
+  with a measurement.
+order: 2
+---
+
+`standard: <name>` uses a Bluetooth SIG characteristic with its own 16-bit UUID, format and service, so generic apps can read it.
+
+| Service               | Names                                                                                                                                                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Battery               | `battery_level`                                                                                                                                                                                                                                                                      |
+| Environmental Sensing | `temperature`, `humidity`, `pressure`, `dew_point`, `heat_index`, `wind_chill`, `uv_index`, `irradiance`, `rainfall`, `true_wind_speed`, `true_wind_direction`, `apparent_wind_speed`, `apparent_wind_direction`, `gust_factor`, `magnetic_declination`, `barometric_pressure_trend` |
+| Device Information    | `manufacturer_name`, `model_number`, `serial_number`, `hardware_revision`, `firmware_revision`, `software_revision`                                                                                                                                                                  |
+| Tx Power              | `tx_power_level`                                                                                                                                                                                                                                                                     |
+| Immediate Alert       | `immediate_alert_level`                                                                                                                                                                                                                                                              |
+| Link Loss             | `link_loss_alert_level`                                                                                                                                                                                                                                                              |
+| Heart Rate            | `heart_rate_measurement`, `body_sensor_location`                                                                                                                                                                                                                                     |
+| Health Thermometer    | `temperature_measurement`, `temperature_type`, `measurement_interval`                                                                                                                                                                                                                |
+
+Device Information values are strings and need `max`. Each characteristic needs the access its service requires, and allows only the access the SIG allows.
+
+## Details worth knowing
+
+- **Heart rate** is sent in one byte up to 255 beats per minute and in the 16-bit form above that, without contact, energy or RR intervals.
+- **Temperature measurement** is sent in Celsius as a medfloat32, without a time stamp or type.
+
+## Two of the same kind
+
+A device with an outdoor and an indoor temperature needs a `measurement` on each, and no two may match:
+
+```yaml
+temperature: { standard: temperature, access: [read, notify], measurement: { application: outdoor, sampling: instantaneous } }
+indoor_temperature: { standard: temperature, access: [read], measurement: { application: indoor, sampling: arithmetic_mean, period: 60 } }
+```
+
+It becomes the ES Measurement descriptor. `application` is one of the SIG’s places, such as `indoor`, `outdoor`, `soil` or `water`. `sampling`, `period`, `update_interval` and `uncertainty` are optional, and both times are in seconds.
+
+<Callout type="note">
+  `uncertainty` is the maximum error in percent of the reported value, in steps of 0.5, not in the value’s unit. A sensor good to ±0.5 °C at 25 °C has an uncertainty of 2.
+</Callout>

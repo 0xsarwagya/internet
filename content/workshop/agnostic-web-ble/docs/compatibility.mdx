@@ -1,13 +1,16 @@
 ---
-title: "Compatibility"
-description: "What works where, and why. An honest capability report across browsers, adapters, and hardware."
+title: Compatibility
+description: >-
+  What works where, and why. An honest capability report across browsers,
+  adapters, and hardware.
 order: 3
+source: docs/compatibility.mdx
 ---
 
 Web Bluetooth is not a universal API. It ships in Chromium; it does not ship in Firefox or Safari, and neither vendor is likely to change that soon. This page states plainly what runs where, why the gaps exist, and how you can bridge them yourself if you need to.
 
 <Callout type="warning">
-This is a capability report, not a roadmap. Mozilla has declined on the record. Apple has given no signal in 12+ years. Neither is likely to ship native Web Bluetooth in a horizon you can plan against.
+  This is a capability report, not a roadmap. Mozilla has declined on the record. Apple has given no signal in 12+ years. Neither is likely to ship native Web Bluetooth in a horizon you can plan against.
 </Callout>
 
 ## The three adapters
@@ -16,7 +19,7 @@ This is a capability report, not a roadmap. Mozilla has declined on the record. 
 
 - **`native`** — wraps `navigator.bluetooth`. Runs anywhere the browser exposes the Web Bluetooth API. In practice: Chromium desktop, Chromium Android, ChromeOS. Reports `requiresUserGesture: true` because `requestDevice()` must be called from a user activation.
 - **`mock`** — in-memory adapter for tests and stories. Reports `requiresUserGesture: false`. Never touches hardware. Deterministic, seeded, drive-controllable via `MockDeviceHandle`.
-- **`custom`** — anything satisfying the `BluetoothAdapter` interface. This is how you reach Firefox and Safari: build an adapter over a transport your browser *does* support (WebSocket to a local helper, native messaging, whatever) and register it alongside `native`. See [custom adapters](/agnostic-web-ble/docs/custom-adapters).
+- **`custom`** — anything satisfying the `BluetoothAdapter` interface. This is how you reach Firefox and Safari: build an adapter over a transport your browser _does_ support (WebSocket to a local helper, native messaging, whatever) and register it alongside `native`. See [custom adapters](/agnostic-web-ble/docs/custom-adapters).
 
 Selection is deterministic — first available wins. Pass adapters in priority order:
 

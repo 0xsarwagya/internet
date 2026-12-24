@@ -1,7 +1,10 @@
 ---
-title: "FHIR"
-description: "Instrument FHIR access. Reads, searches, and writes become part of the receipt."
+title: FHIR
+description: >-
+  Instrument FHIR access. Reads, searches, and writes become part of the
+  receipt.
 order: 4
+source: docs/fhir/index.mdx
 ---
 
 A `Patient/123` reference tells you where clinical data is. It does not
@@ -58,8 +61,8 @@ The package targets FHIR **R4**. R5 is not a v0.2 goal.
 
 ## The one durable statement
 
-FHIR communicates clinical state. The receipt proves *which committed
-state participated in the run*. Neither claim rescues the other:
+FHIR communicates clinical state. The receipt proves _which committed
+state participated in the run_. Neither claim rescues the other:
 
 - A verified commitment does NOT prove the underlying FHIR resource was
   clinically correct.

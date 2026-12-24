@@ -1,7 +1,10 @@
 ---
-title: "Integration guide: Medplum, Aidbox, Oystehr"
-description: "Where to draw the instrumentation boundary in three FHIR platforms — verified against the current SDK surface, gotchas called out."
+title: 'Integration guide: Medplum, Aidbox, Oystehr'
+description: >-
+  Where to draw the instrumentation boundary in three FHIR platforms — verified
+  against the current SDK surface, gotchas called out.
 order: 6
+source: docs/fhir/integration-guide.mdx
 ---
 
 Three FHIR platforms all sit close enough to the same abstraction that
@@ -43,7 +46,7 @@ const instrumentedFetch = instrumentFHIRFetch(globalThis.fetch, {
 ```
 
 `server.id` should be a stable identifier your organization owns —
-records the *which store* claim durably even if the URL changes.
+records the _which store_ claim durably even if the URL changes.
 
 ### When to drop to Level 3
 
@@ -237,9 +240,9 @@ Note the `create` signature: a flat resource, `{ resourceType, ...fields }`
 
 Oystehr's docs are explicit:
 
-> *"Optionally provide a custom fetch implementation. This must
+> _"Optionally provide a custom fetch implementation. This must
 > conform to the built-in node.js fetch implementation (Undici
-> fetch)."*
+> fetch)."_
 
 So the passed function must match Node's Undici-style signature.
 Standard browser `fetch` and standard Node global `fetch` both
@@ -254,7 +257,7 @@ and R5**, with **R4B as the recommended default**. The canonicalization
 profile `fhir-json-r4@1` is byte-oriented; it does not care whether
 the JSON on the wire is R4, R4B, or R5. Commitments still compute
 deterministically and receipts still verify integrity. What you lose
-against R4B/R5 payloads is the *semantic* guarantee — `verifyFHIR`
+against R4B/R5 payloads is the _semantic_ guarantee — `verifyFHIR`
 will still return `ok`, but any code that reasons over resource shape
 downstream of the receipt needs to know it is not looking at R4.
 

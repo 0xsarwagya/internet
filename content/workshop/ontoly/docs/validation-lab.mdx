@@ -1,9 +1,7 @@
 ---
-title: "Validation Lab"
-description: "The Validation Lab is Ontoly's permanent release-gate infrastructure."
-canonical: "https://oss.sarwagya.wtf/ontoly/docs/validation-lab"
-source: "docs/validation-lab.md"
-keywords: ["Ontoly", "Software Graph", "TypeScript", "static analysis", "MCP", "AI coding agents", "developer tools", "Validation", "Lab"]
+title: Validation Lab
+description: The Validation Lab is Ontoly's permanent release-gate infrastructure.
+source: docs/validation-lab.md
 ---
 
 The Validation Lab is Ontoly's permanent release-gate infrastructure. It
@@ -29,7 +27,7 @@ be cloned explicitly.
 
 ```sh
 ontoly validate all
-ontoly validate ovok-core
+ontoly validate express
 ontoly validate nextjs
 ontoly validate react
 ```
@@ -135,19 +133,18 @@ repositories, graph size, and framework support.
 ## Graph Diff
 
 ```sh
-ontoly diff old.graph new.graph
-ontoly diff old.graph new.graph --json
+ontoly diff base.graph head.graph
+ontoly diff base.graph head.graph --json
 ```
 
-The diff reports:
+The diff is deterministic and defined by [RFC 0005](https://github.com/0xsarwagya/ontoly/blob/HEAD/rfcs/0005-graph-diffing.md).
+It reports added, removed, and modified nodes and added or removed
+edges. See [Graph Diffing](/docs/graph-diffing) for the full contract.
 
-- added and removed nodes
-- changed nodes
-- added and removed relationships
-- changed relationship metadata
-- coverage delta
-- trust delta
-- performance delta when sibling `performance.json` exists
+Coverage, trust, and performance deltas from validation-lab runs live
+in the corpus dashboards and regression reports rather than the diff
+output.
+
 - semantic node and relationship count changes
 
 ## Badges

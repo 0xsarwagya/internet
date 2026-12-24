@@ -1,7 +1,8 @@
 ---
-title: "Multi-tab applications"
-description: "What works out of the box, and where you still need to think."
+title: Multi-tab applications
+description: 'What works out of the box, and where you still need to think.'
 order: 2
+source: docs/guides/multi-tab.mdx
 ---
 
 The user opens your app in a second tab. Now what?
@@ -17,7 +18,7 @@ You do not need to install any coordination primitive to get that.
 
 ## What "eventually observes" means
 
-Tab A commits revision 8. Tab B's subscribers see revision 8 *after*:
+Tab A commits revision 8. Tab B's subscribers see revision 8 _after_:
 
 1. Tab A's transaction completes.
 2. Tab A posts on the shared `BroadcastChannel`.

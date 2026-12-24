@@ -1,7 +1,8 @@
 ---
-title: "Protocol reference"
-description: "The exact v1 wire format: pipeline, envelope, grammar, limits, vectors."
+title: Protocol reference
+description: 'The exact v1 wire format: pipeline, envelope, grammar, limits, vectors.'
 order: 1
+source: docs/reference/protocol.mdx
 ---
 
 Protocol v1 is: JSON state, optional `deflate-raw` compression, a one-byte
@@ -22,10 +23,10 @@ state
 
 ## Envelope
 
-| Byte | Meaning |
-| --- | --- |
-| 0 | flags — bit 0: payload is deflate-raw compressed; bits 1–7 reserved, MUST be zero |
-| 1… | payload — UTF-8 JSON, possibly compressed |
+| Byte | Meaning                                                                           |
+| ---- | --------------------------------------------------------------------------------- |
+| 0    | flags — bit 0: payload is deflate-raw compressed; bits 1–7 reserved, MUST be zero |
+| 1…   | payload — UTF-8 JSON, possibly compressed                                         |
 
 A v1 decoder MUST reject reserved flag bits with `UNSUPPORTED_VERSION`
 rather than guessing — unknown flags mean an artifact from a future
@@ -75,12 +76,12 @@ protocol v1.
 
 ## Errors
 
-| Code | Fires when |
-| --- | --- |
-| `UNSUPPORTED` | Compressed artifact in a runtime without DecompressionStream; no location to read in a non-browser receive. |
-| `INVALID_HANDOFF` | Input fails the grammar, bounds, base64url, or envelope shape; bad options. |
-| `UNSUPPORTED_VERSION` | `ho2_`+ artifacts, or reserved envelope flags. |
-| `PAYLOAD_TOO_LARGE` | State over the create limit, or artifact over the hard cap. |
-| `ENCODING_FAILED` | State contains values JSON would corrupt; compression failed. |
-| `DECODING_FAILED` | Payload is not valid UTF-8 JSON, or inflates past the output budget. |
-| `DECOMPRESSION_FAILED` | Compressed payload is not valid deflate-raw data. |
+| Code                   | Fires when                                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `UNSUPPORTED`          | Compressed artifact in a runtime without DecompressionStream; no location to read in a non-browser receive. |
+| `INVALID_HANDOFF`      | Input fails the grammar, bounds, base64url, or envelope shape; bad options.                                 |
+| `UNSUPPORTED_VERSION`  | `ho2_`+ artifacts, or reserved envelope flags.                                                              |
+| `PAYLOAD_TOO_LARGE`    | State over the create limit, or artifact over the hard cap.                                                 |
+| `ENCODING_FAILED`      | State contains values JSON would corrupt; compression failed.                                               |
+| `DECODING_FAILED`      | Payload is not valid UTF-8 JSON, or inflates past the output budget.                                        |
+| `DECOMPRESSION_FAILED` | Compressed payload is not valid deflate-raw data.                                                           |

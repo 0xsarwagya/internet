@@ -1,0 +1,45 @@
+---
+title: Generated code
+description: >-
+  The functions, macros and types the compiler writes for each kind of access,
+  in C and TypeScript.
+order: 3
+---
+
+`station.yaml` generates `station.h`, `station_zephyr.c`, `station_nimble.c`, `station.ts` and `station.md`.
+
+## One access, both sides
+
+| Access                   | Firmware                                        | TypeScript client                              |
+| ------------------------ | ----------------------------------------------- | ---------------------------------------------- |
+| `notify`                 | `int station_battery_notify(uint8_t percent);`  | `station.battery.subscribe((percent) => …)`    |
+| `indicate`               | `int station_alarm_indicate(bool on);`          | `station.alarm.subscribe((on) => …)`           |
+| `read`                   | `int station_mode_set(enum station_mode mode);` | `await station.mode.read()`                    |
+| `write`                  | `void station_on_interval_write(uint16_t ms);`  | `await station.interval.write(500)`            |
+| `write_without_response` | The same callback as `write`                    | `await station.led.writeWithoutResponse(true)` |
+| `command`                | `void station_on_factory_reset(void);`          | `await station.factoryReset()`                 |
+
+Your firmware implements each `_on_` callback. The generated `.c` file implements the rest.
+
+## The header
+
+- `_encode` checks the limits and returns the byte length, or `-EINVAL`.
+- `_decode` returns 0, `-EMSGSIZE` for a wrong length or `-EINVAL` for a value outside its limits.
+- `_MIN`, `_MAX`, `_LENGTH`, `_MAX_LENGTH` and `_INTERVAL_MS` are the schema’s limits.
+- `_UNKNOWN` is a SIG value’s own way to say that it has no reading.
+- `_ZEPHYR_PROPERTIES`, `_ZEPHYR_PERMISSIONS`, `_ZEPHYR_CCC_PERMISSIONS` and `_NIMBLE_FLAGS` carry access and security to the Bluetooth host.
+
+The codecs are plain C11 with no packed structs, so they give the same bytes on any compiler and either byte order.
+
+## The GATT tables
+
+Both tables:
+
+- keep the last value of each readable characteristic, and answer a read with Unlikely Error until the firmware sets one;
+- refuse a write of the wrong length with Invalid Attribute Value Length, and one outside its limits with Value Not Allowed;
+- add a User Description for a `description`, and a Presentation Format for a number, bool or string of your own;
+- notify or indicate each subscribed phone.
+
+## Reproducible
+
+Do not edit the generated files. Change the schema and compile again. Whether you commit them is your choice; committing them makes a schema change reviewable as the bytes it changes.

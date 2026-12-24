@@ -1,7 +1,8 @@
 ---
-title: "Update state"
-description: "Two ways to change a slot atomically — set() and update()."
+title: Update state
+description: Two ways to change a slot atomically — set() and update().
 order: 3
+source: docs/getting-started/update.mdx
 ---
 
 Two methods change a slot, and both commit atomically. The difference is
@@ -41,11 +42,11 @@ atomic step; you cannot lose a write to a race between reading and
 writing.
 
 <Callout type="warning">
-The updater must be **synchronous**. Awaiting a non-IndexedDB promise
-inside a transaction closes the transaction — WebKit is the strictest
-enforcer, but the behavior is spec-mandated. If you need to compute the
-next value asynchronously, resolve the promise first and then call
-`set()`.
+  The updater must be **synchronous**. Awaiting a non-IndexedDB promise
+  inside a transaction closes the transaction — WebKit is the strictest
+  enforcer, but the behavior is spec-mandated. If you need to compute the
+  next value asynchronously, resolve the promise first and then call
+  `set()`.
 </Callout>
 
 ## Why not `get() … then set()`?

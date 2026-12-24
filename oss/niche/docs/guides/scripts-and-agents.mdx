@@ -1,0 +1,56 @@
+---
+title: Ask from a script or an agent
+description: Post a question to the notch, wait for the answer, and show progress while your script works.
+order: 1
+---
+
+Two scripts in the repository cover both directions. Both need Niche to be running.
+
+## Ask a question
+
+```sh
+answer=$(apps/macos/scripts/niche-ask.sh "What should I call this release?")
+echo "$answer"
+```
+
+With choices, the notch shows buttons and prints the one you press:
+
+```sh
+answer=$(apps/macos/scripts/niche-ask.sh --choices "Deploy,Cancel" "Deploy to production?")
+
+if [ "$answer" = "Deploy" ]; then
+  ./deploy.sh
+fi
+```
+
+The script waits up to five minutes. After that it exits with status 1 and removes its question if Niche has not picked it up.
+
+## Show a status
+
+```sh
+apps/macos/scripts/niche-status.sh thinking "Running tests"
+apps/macos/scripts/niche-status.sh success "All green"
+```
+
+| State | In the notch |
+| --- | --- |
+| `thinking` | A pulsing dot that stays until it is replaced or cleared |
+| `success` | A check, then it goes away |
+| `failure` | A red alert, then it goes away |
+| `clear` | Removes the current status |
+
+## Put them together
+
+```sh
+apps/macos/scripts/niche-status.sh thinking "Running tests"
+
+if npm test; then
+  apps/macos/scripts/niche-status.sh success "All green"
+else
+  apps/macos/scripts/niche-status.sh failure "Tests failed"
+fi
+```
+
+## Without the scripts
+
+They only write files. Any language can do the same: see [the inbox protocol](/docs/reference/inbox).

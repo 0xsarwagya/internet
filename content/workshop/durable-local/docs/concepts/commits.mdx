@@ -1,7 +1,8 @@
 ---
-title: "Commits"
-description: "What atomic means here, and what it does not."
+title: Commits
+description: 'What atomic means here, and what it does not.'
 order: 2
+source: docs/concepts/commits.mdx
 ---
 
 The most important promise this package makes:
@@ -54,7 +55,7 @@ or version control. Only the current committed envelope is stored.
 
 - Not distributed. The atomicity story ends at the browser process.
 - Not durable in the "will survive user action" sense. See
-  [durability](./durability) for what browsers actually promise about
+  [durability](/docs/concepts/durability) for what browsers actually promise about
   keeping IDB data. `durable-local` commits correctly; the browser
   chooses whether to keep the file.
 - Not multi-slot. Two `set()` calls on two different slots are not one

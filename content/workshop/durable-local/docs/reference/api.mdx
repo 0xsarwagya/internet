@@ -1,7 +1,8 @@
 ---
-title: "API"
-description: "Every public export, one page."
+title: API
+description: 'Every public export, one page.'
 order: 1
+source: docs/reference/api.mdx
 ---
 
 ## `createDurable(options?)`
@@ -86,7 +87,7 @@ interface DurabilityStatus {
 
 Asks the browser to move this origin to persistent storage mode.
 Returns whether the browser granted the request. Semantics vary by
-engine — see [durability](../concepts/durability).
+engine — see [durability](/docs/concepts/durability).
 
 ## Errors
 
@@ -102,4 +103,4 @@ class DurableError extends Error {
 function isDurableError(value: unknown): value is DurableError;
 ```
 
-Codes: see [errors](./errors).
+Codes: see [errors](/docs/reference/errors).

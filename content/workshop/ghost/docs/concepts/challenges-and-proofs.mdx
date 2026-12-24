@@ -1,7 +1,10 @@
 ---
-title: "Challenges and proofs"
-description: "How possession is proven: one-time challenges, canonical bytes, self-contained proofs."
+title: Challenges and proofs
+description: >-
+  How possession is proven: one-time challenges, canonical bytes, self-contained
+  proofs.
 order: 2
+source: docs/concepts/challenges-and-proofs.mdx
 ---
 
 Ghost proves one sentence:
@@ -62,8 +65,8 @@ your server also checks that `credentialId` is active for `ghostId`; this
 is what lets a Ghost rotate credentials without becoming a new Ghost.
 
 <Callout type="warning">
-A cryptographically valid signature is not an authenticated request.
-Expiry, audience, action, binding, and one-time nonce consumption are what
-turn a signature into a proof — and the verifier enforces all of them. See
-[verifying proofs](/ghost/docs/guides/server-verification).
+  A cryptographically valid signature is not an authenticated request.
+  Expiry, audience, action, binding, and one-time nonce consumption are what
+  turn a signature into a proof — and the verifier enforces all of them. See
+  [verifying proofs](/ghost/docs/guides/server-verification).
 </Callout>

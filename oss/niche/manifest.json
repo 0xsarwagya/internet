@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "mdxVersion": 1,
+  "slug": "niche",
+  "name": "Niche",
+  "version": "0.1.0",
+  "install": "git clone https://github.com/0xsarwagya/niche.git",
+  "description": "A free, open-source dynamic island for the notch on a Mac: music, weather, volume, battery and questions from your scripts.",
+  "status": "early development",
+  "license": "MIT",
+  "language": "Swift",
+  "runtime": "macOS 14 or later",
+  "repository": "https://github.com/0xsarwagya/niche"
+}

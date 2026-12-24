@@ -1,7 +1,8 @@
 ---
-title: "Receiving a handoff"
-description: "Turn an artifact back into state, safely."
+title: Receiving a handoff
+description: 'Turn an artifact back into state, safely.'
 order: 3
+source: docs/getting-started/receiving.mdx
 ---
 
 On the page that `receiveUrl` points at:
@@ -34,7 +35,7 @@ const state = await handoff.receive("ho1_…");
 
 A handoff URL can arrive from anywhere the internet can type. Handoff
 verifies its own envelope — versions, bounds, compression budgets — and
-hands you JSON. What that JSON *means* is your application's contract, so
+hands you JSON. What that JSON _means_ is your application's contract, so
 validate it like any other untrusted input:
 
 ```ts

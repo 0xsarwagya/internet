@@ -1,0 +1,66 @@
+---
+title: Quick start
+description: Install the compiler, write a three-line schema and generate firmware, client and docs from it.
+order: 1
+---
+
+You need Node 20 or later.
+
+## Install
+
+```sh
+npm install --save-dev @fyrmira/schema-compiler
+```
+
+## Write a schema
+
+Create `schema/thermo.yaml`. The device takes its name from the file, so this one is called `thermo`.
+
+```yaml
+# schema/thermo.yaml
+battery: { standard: battery_level, access: [read, notify] }
+temperature: { standard: temperature, access: [read, notify] }
+interval: { type: u16, unit: "ms", min: 100, max: 60000, access: [read, write] }
+```
+
+`battery` and `temperature` are Bluetooth SIG characteristics, so any generic Bluetooth app can read them. `interval` is a value of your own.
+
+## Compile it
+
+```sh
+npx fyrmira-schema schema/thermo.yaml --out gen
+```
+
+```text
+Wrote gen/thermo.h
+Wrote gen/thermo_zephyr.c
+Wrote gen/thermo_nimble.c
+Wrote gen/thermo.ts
+Wrote gen/thermo.md
+```
+
+## Read a mistake
+
+Problems name their line, and the command exits with status 1:
+
+```text
+schema/thermo.yaml:1: led needs access, such as access: [read, notify]
+```
+
+[Warnings](/docs/reference/warnings) are printed the same way and do not stop the build.
+
+## Get help from your editor
+
+Put this line at the top of the schema file:
+
+```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/0xsarwagya/fyrmira-schema/v0.8.0/fyrmira.schema.json
+```
+
+VS Code with Red Hat’s YAML extension, and any other editor that runs yaml-language-server, then completes field names, types and SIG names, and underlines an unknown type, a missing `access` or a secret that can be read. The compiler still has the last word: it also checks ranges, sizes and reused UUIDs, which a JSON Schema cannot express.
+
+For offline use, print the same file:
+
+```sh
+npx fyrmira-schema json-schema > fyrmira.schema.json
+```

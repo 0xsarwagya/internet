@@ -1,9 +1,9 @@
 ---
-title: "Enhancers"
-description: "Enhancers are deterministic compiler-pass-style transformations over Ontoly artifacts."
-canonical: "https://oss.sarwagya.wtf/ontoly/docs/enhancers"
-source: "docs/enhancers.md"
-keywords: ["Ontoly", "Software Graph", "TypeScript", "static analysis", "MCP", "AI coding agents", "developer tools", "Enhancers"]
+title: Enhancers
+description: >-
+  Enhancers are deterministic compiler-pass-style transformations over Ontoly
+  artifacts.
+source: docs/enhancers.md
 ---
 
 Enhancers are deterministic compiler-pass-style transformations over Ontoly
@@ -169,7 +169,7 @@ Every portable enhancer ships an `enhancer.json`.
     }
   ],
   "dependencies": [],
-  "supportedGraphVersion": "1.0.0",
+  "supportedGraphVersion": "2.0.0",
   "supportsIncremental": true
 }
 ```
@@ -240,22 +240,22 @@ ontoly enhancer validate --ci
 
 Built-ins wrap existing Ontoly behavior without changing compiler output:
 
-| Enhancer | Produces |
-| --- | --- |
-| `semantic-index` | `SemanticIndex` |
-| `semantics` | `Semantics` |
-| `capability-catalog` | `CapabilityCatalog` |
-| `evidence-pack` | `EvidencePack` |
-| `validation-report` | `ValidationReport`, `Coverage` |
-| `repository-summary` | `RepositorySummary` |
-| `health-report` | `HealthReport` |
-| `risk-report` | `RiskReport` |
-| `dead-code-report` | `DeadCodeReport` |
-| `architecture-report` | `ArchitectureReport` |
-| `markdown-docs` | `MarkdownDocs` |
-| `mermaid-diagram` | `MermaidDiagram` |
-| `html-graph` | `HtmlGraph` |
-| `evaluation-summary` | `Evaluation` |
+| Enhancer              | Produces                       |
+| --------------------- | ------------------------------ |
+| `semantic-index`      | `SemanticIndex`                |
+| `semantics`           | `Semantics`                    |
+| `capability-catalog`  | `CapabilityCatalog`            |
+| `evidence-pack`       | `EvidencePack`                 |
+| `validation-report`   | `ValidationReport`, `Coverage` |
+| `repository-summary`  | `RepositorySummary`            |
+| `health-report`       | `HealthReport`                 |
+| `risk-report`         | `RiskReport`                   |
+| `dead-code-report`    | `DeadCodeReport`               |
+| `architecture-report` | `ArchitectureReport`           |
+| `markdown-docs`       | `MarkdownDocs`                 |
+| `mermaid-diagram`     | `MermaidDiagram`               |
+| `html-graph`          | `HtmlGraph`                    |
+| `evaluation-summary`  | `Evaluation`                   |
 
 ## Testing
 

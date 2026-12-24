@@ -1,7 +1,10 @@
 ---
-title: "Verifying proofs on the server"
-description: "verifyGhostProof, replay protection stores, and where Ghost deliberately stops."
+title: Verifying proofs on the server
+description: >-
+  verifyGhostProof, replay protection stores, and where Ghost deliberately
+  stops.
 order: 1
+source: docs/guides/server-verification.mdx
 ---
 
 The server package is one verifier, one challenge factory, and one replay
@@ -67,9 +70,9 @@ never for hostile input.
 consume, lazy sweep of expired nonces.
 
 <Callout type="warning">
-In-memory state does not survive restarts and is not shared between
-instances. Behind a load balancer, implement `ChallengeStore` against
-shared storage. The contract is one method.
+  In-memory state does not survive restarts and is not shared between
+  instances. Behind a load balancer, implement `ChallengeStore` against
+  shared storage. The contract is one method.
 </Callout>
 
 ```ts

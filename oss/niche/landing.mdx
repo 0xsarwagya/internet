@@ -1,0 +1,39 @@
+---
+title: "Niche: a free, open-source dynamic island for the Mac notch"
+description: "Now playing, weather, volume, battery and prompts from your own scripts, in the notch of a Mac. MIT licensed, no account, no telemetry."
+---
+
+<ProjectHero status="early development">
+Why is there a hole in my screen that does nothing?
+</ProjectHero>
+
+The notch is the one part of a Mac’s display that nobody uses. Niche puts something there: the song that is playing, the volume you just changed, the weather outside, a timer, or a question from a script that is waiting for you.
+
+No subscription. No account. No telemetry. MIT licensed.
+
+## What lives in it
+
+| Module | What you see |
+| --- | --- |
+| Now playing | Track, artist, artwork, a scrubber you can drag, and controls on hover |
+| Volume and brightness | A small level at the notch, instead of the system’s overlay |
+| Battery | Charging, and an alert when it runs low |
+| Weather | Temperature, condition and the day’s high and low, when the notch is idle |
+| Timers | A countdown, started from the menu bar |
+| Agents | A question or a status from any script |
+
+Each of the first four can be switched off.
+
+## Your scripts can ask you things
+
+```sh
+answer=$(apps/macos/scripts/niche-ask.sh --choices "Deploy,Cancel" "Deploy to production?")
+```
+
+The question appears in the notch. You pick one. The script carries on with your answer. There is no server behind it: [the protocol is two files in a folder](/docs/reference/inbox).
+
+## Honest about its age
+
+<Callout type="note">
+Niche is in early development, and there is no download yet. The README names a Homebrew cask and a releases page; neither is published today. [Build it from source](/docs/getting-started/build-and-install) with one script.
+</Callout>

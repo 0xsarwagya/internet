@@ -1,7 +1,10 @@
 ---
-title: "Protocol reference"
-description: "The exact v1 wire format: identity encoding, canonical bytes, proof envelope, test vectors."
+title: Protocol reference
+description: >-
+  The exact v1 wire format: identity encoding, canonical bytes, proof envelope,
+  test vectors.
 order: 1
+source: docs/reference/protocol.mdx
 ---
 
 Protocol v1 is stable Ghost IDs plus Ed25519 credentials. The `1` in every
@@ -56,14 +59,14 @@ timezone formatting can enter the signature.
 The message that gets signed is the concatenation, in fixed order, of each
 field prefixed by its byte length as an unsigned 32-bit big-endian integer:
 
-| # | Field |
-| --- | --- |
+| # | Field                                        |
+| - | -------------------------------------------- |
 | 1 | `"ghost-proof-v1"` (constant context string) |
-| 2 | `nonce` |
-| 3 | `audience` |
-| 4 | `action` |
-| 5 | `expiresAt` as base-10 ASCII |
-| 6 | `ghostId`, or the empty field when absent |
+| 2 | `nonce`                                      |
+| 3 | `audience`                                   |
+| 4 | `action`                                     |
+| 5 | `expiresAt` as base-10 ASCII                 |
+| 6 | `ghostId`, or the empty field when absent    |
 
 All fields are UTF-8. Length prefixes make field boundaries unforgeable —
 no delimiter can be smuggled inside a value — and an absent `ghostId`
@@ -112,11 +115,11 @@ the old private key; it creates a fresh non-extractable credential and
 attaches it to the same Ghost ID in the application credential registry.
 
 <Callout type="warning">
-Ed25519 signatures are deterministic in RFC 8032 but engines may add
-hedging noise as side-channel hardening — WebKit does. Two valid
-signatures over the same bytes can differ. Treat signatures as opaque
-valid/invalid values; never compare, deduplicate, or index by signature
-bytes.
+  Ed25519 signatures are deterministic in RFC 8032 but engines may add
+  hedging noise as side-channel hardening — WebKit does. Two valid
+  signatures over the same bytes can differ. Treat signatures as opaque
+  valid/invalid values; never compare, deduplicate, or index by signature
+  bytes.
 </Callout>
 
 ## Test vectors

@@ -1,11 +1,14 @@
 ---
-title: "Custom adapters"
-description: "Implement the BluetoothAdapter contract and plug any transport into the same client surface — filesystem, WebSocket bridge, mock hardware."
+title: Custom adapters
+description: >-
+  Implement the BluetoothAdapter contract and plug any transport into the same
+  client surface — filesystem, WebSocket bridge, mock hardware.
 order: 4
+source: docs/custom-adapters.mdx
 ---
 
 <Callout type="note">
-The `BluetoothAdapter` interface is the stable public extension point. Everything else — `Bluetooth`, `BluetoothDevice`, `BluetoothConnection` — is what the library builds on top of it. If your adapter satisfies the contract, `createBluetooth` treats it identically to the shipped native adapter.
+  The `BluetoothAdapter` interface is the stable public extension point. Everything else — `Bluetooth`, `BluetoothDevice`, `BluetoothConnection` — is what the library builds on top of it. If your adapter satisfies the contract, `createBluetooth` treats it identically to the shipped native adapter.
 </Callout>
 
 ## The promise
@@ -71,12 +74,12 @@ Everything downstream — `connect`, `getPrimaryService`, `readValue`, `subscrib
 
 `capabilities()` is not a wish list. It is what the client can rely on right now.
 
-| Field | Meaning |
-|---|---|
-| `requestDevice` | You can produce a `BluetoothDevice`. Almost always `true` if `isAvailable()` returned `true`. |
-| `notifications` | `characteristic.subscribe()` works. If `false`, callers should poll `readValue()`. |
-| `writeWithoutResponse` | `writeValue(v, { withoutResponse: true })` skips the ack round-trip. If `false`, the option is ignored and writes always ack. |
-| `requiresUserGesture` | Calling `requestDevice` outside a user gesture (click, keypress) will fail. Native is `true`; a WebSocket bridge or simulation is `false`. |
+| Field                  | Meaning                                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `requestDevice`        | You can produce a `BluetoothDevice`. Almost always `true` if `isAvailable()` returned `true`.                                              |
+| `notifications`        | `characteristic.subscribe()` works. If `false`, callers should poll `readValue()`.                                                         |
+| `writeWithoutResponse` | `writeValue(v, { withoutResponse: true })` skips the ack round-trip. If `false`, the option is ignored and writes always ack.              |
+| `requiresUserGesture`  | Calling `requestDevice` outside a user gesture (click, keypress) will fail. Native is `true`; a WebSocket bridge or simulation is `false`. |
 
 Clients read this once via `bt.capabilities()` and branch UI on it. Lie in this object and you break every consumer.
 
@@ -269,16 +272,16 @@ export function websocketBridgeAdapter(opts: {
 ## What NOT to do
 
 <Callout type="warning">
-Common mistakes that will bite you or your users:
+  Common mistakes that will bite you or your users:
 
-- **Don't hard-code hex MAC addresses.** Web Bluetooth intentionally hides them. If your bridge returns raw hardware IDs, your adapter is a privacy regression versus native.
-- **Respect `options.signal`.** `requestDevice` and any long-running RPC must abort when the caller cancels. Check `signal.aborted` before you start; reject with `signal.reason` — don't wrap it in `BluetoothError`.
-- **Use the disconnect event.** Wire the underlying transport's disconnect signal into the `BluetoothDevice`'s `on("disconnect", …)` listeners. Callers rely on this to clean up subscriptions.
-- **Don't fake capabilities.** If your transport can't do notifications, return `notifications: false`. Callers will poll. Faking it and then never delivering values silently breaks apps.
-- **Don't throw raw errors.** Wrap everything in `BluetoothError` with a real `code`, `operation`, and `cause`. Native `Error`s bubble up as `code: "UNKNOWN"` in caller code.
-- **Don't leak transport handles.** Opaque strings inside the adapter, never on public interfaces.
-- **Don't bind to `0.0.0.0`.** If you ship a helper, it listens on loopback only.
-- **Don't skip the token.** Origin checks alone don't survive a phishing tab. Token first, origin second.
+  - **Don't hard-code hex MAC addresses.** Web Bluetooth intentionally hides them. If your bridge returns raw hardware IDs, your adapter is a privacy regression versus native.
+  - **Respect `options.signal`.** `requestDevice` and any long-running RPC must abort when the caller cancels. Check `signal.aborted` before you start; reject with `signal.reason` — don't wrap it in `BluetoothError`.
+  - **Use the disconnect event.** Wire the underlying transport's disconnect signal into the `BluetoothDevice`'s `on("disconnect", …)` listeners. Callers rely on this to clean up subscriptions.
+  - **Don't fake capabilities.** If your transport can't do notifications, return `notifications: false`. Callers will poll. Faking it and then never delivering values silently breaks apps.
+  - **Don't throw raw errors.** Wrap everything in `BluetoothError` with a real `code`, `operation`, and `cause`. Native `Error`s bubble up as `code: "UNKNOWN"` in caller code.
+  - **Don't leak transport handles.** Opaque strings inside the adapter, never on public interfaces.
+  - **Don't bind to `0.0.0.0`.** If you ship a helper, it listens on loopback only.
+  - **Don't skip the token.** Origin checks alone don't survive a phishing tab. Token first, origin second.
 </Callout>
 
 ## Publish your adapter

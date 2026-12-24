@@ -1,7 +1,8 @@
 ---
-title: "Creating a handoff"
-description: "Turn state into a shareable artifact."
+title: Creating a handoff
+description: Turn state into a shareable artifact.
 order: 2
+source: docs/getting-started/creating.mdx
 ---
 
 ```ts
@@ -33,9 +34,9 @@ Show `offer.url` as a link, copy it to the clipboard, or render
 same transfer, not three transports.
 
 <Callout type="warning">
-The artifact is the capability. Anyone with the complete link or QR
-payload can receive its contents — treat it like the state itself, because
-it is the state itself. There is no revoking a copied string.
+  The artifact is the capability. Anyone with the complete link or QR
+  payload can receive its contents — treat it like the state itself, because
+  it is the state itself. There is no revoking a copied string.
 </Callout>
 
 ## Size limits
@@ -48,7 +49,7 @@ generating an artifact nothing can scan:
 await handoff.create(bigState, { limit: 16384 }); // explicit opt-up
 ```
 
-`offer.qrFriendly` flips false past ~1,000 artifact characters — links
+`offer.qrFriendly` flips false past \~1,000 artifact characters — links
 still work fine there, but cameras stop cooperating. See
 [size limits](/handoff/docs/concepts/size-limits) for the physical
 reality behind the numbers.

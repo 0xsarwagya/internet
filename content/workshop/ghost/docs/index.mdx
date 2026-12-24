@@ -1,15 +1,16 @@
 ---
-title: "Introduction"
-description: "What Ghost is, what it refuses to be, and where to start."
+title: Introduction
+description: 'What Ghost is, what it refuses to be, and where to start.'
 order: 1
+source: docs/index.mdx
 ---
 
 Ghost gives web applications persistent cryptographic identity without user
 accounts.
 
 Most applications that build sign-up flows never needed to know who you
-are. They needed to know something smaller: *is this the same browser that
-was here yesterday?* Ghost answers exactly that question. The browser
+are. They needed to know something smaller: _is this the same browser that
+was here yesterday?_ Ghost answers exactly that question. The browser
 generates a keypair, keeps the private half where JavaScript cannot read
 it, and proves possession when your server asks. The Ghost ID is the stable
 identity; the public key is the active credential.
@@ -49,17 +50,17 @@ authenticates a key, not a person.
 ## Used in Local
 
 <Callout type="note">
-[Local](https://local.sarwagya.wtf) uses Ghost as the identity primitive
-between two chatting browsers. Each peer signs a nonce chosen by the
-other; conversation history is pinned to the peer's Ghost ID. Source:
-[github.com/0xsarwagya/local](https://github.com/0xsarwagya/local).
+  [Local](https://local.sarwagya.wtf) uses Ghost as the identity primitive
+  between two chatting browsers. Each peer signs a nonce chosen by the
+  other; conversation history is pinned to the peer's Ghost ID. Source:
+  [github.com/0xsarwagya/local](https://github.com/0xsarwagya/local).
 </Callout>
 
 ## Status
 
 <Callout type="warning">
-Ghost is experimental. The v1 wire protocol is versioned and pinned by test
-vectors, but the API may still change before 1.0. Do not use Ghost where
-you need legal identity, account recovery, or regulatory guarantees — read
-[what Ghost does not prove](/ghost/docs/security) first.
+  Ghost is experimental. The v1 wire protocol is versioned and pinned by test
+  vectors, but the API may still change before 1.0. Do not use Ghost where
+  you need legal identity, account recovery, or regulatory guarantees — read
+  [what Ghost does not prove](/ghost/docs/security) first.
 </Callout>

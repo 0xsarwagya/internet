@@ -1,7 +1,8 @@
 ---
-title: "Privacy"
-description: "Query transforms, header allowlist, resource-id hashing."
+title: Privacy
+description: 'Query transforms, header allowlist, resource-id hashing.'
 order: 3
+source: docs/fhir/privacy.mdx
 ---
 
 FHIR requests carry PHI in three obvious places: the query string, the
@@ -35,7 +36,7 @@ Three transforms are supported:
   distinguishing even under hash.
 
 The applied policy is recorded in the receipt event's `privacy.query`
-map — a verifier learns *how* a value was transformed, not just what
+map — a verifier learns _how_ a value was transformed, not just what
 the transformed value looks like.
 
 **Hashing is not anonymization.** Low-entropy identifiers (short

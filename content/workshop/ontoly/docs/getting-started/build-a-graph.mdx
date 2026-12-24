@@ -1,10 +1,10 @@
 ---
-title: "Build a Graph"
-description: "Compile a TypeScript repository into a deterministic Software Graph."
+title: Build a Graph
+description: >-
+  Compile a JavaScript, TypeScript, Python, or Go repository into a
+  deterministic Software Graph.
 order: 2
-canonical: "https://oss.sarwagya.wtf/ontoly/docs/getting-started/build-a-graph"
-source: "docs/getting-started/build-a-graph.mdx"
-keywords: ["Ontoly", "Software Graph", "TypeScript", "static analysis", "MCP", "AI coding agents", "developer tools", "Build", "Graph", "getting", "started"]
+source: docs/getting-started/build-a-graph.mdx
 ---
 
 ## Why
@@ -14,7 +14,16 @@ query, validate, export, or expose it through MCP.
 
 ## Build
 
-Run:
+Run against any language repository — Ontoly detects `.ts`, `.js`, `.py`,
+and `.go` sources automatically:
+
+```sh
+ontoly build ./my-typescript-app
+ontoly build ./my-django-service
+ontoly build ./my-go-api
+```
+
+For a self-contained example:
 
 ```sh
 ontoly build examples/basic
@@ -22,12 +31,13 @@ ontoly build examples/basic
 
 The compiler:
 
-1. discovers package and TypeScript files
-2. parses source
+1. discovers package manifests (`package.json`, `pyproject.toml`, `go.mod`) and language source files
+2. parses source with the appropriate language frontend
 3. extracts symbols
 4. extracts relationships
-5. builds indexes
-6. writes graph artifacts
+5. runs framework analyzers (29 across three languages — see the [Framework Matrix](/docs/framework-matrix))
+6. builds indexes
+7. writes graph artifacts
 
 Artifacts are written to `ontoly-output/` by default:
 
@@ -38,8 +48,6 @@ coverage.json
 quality.json
 semantic-model.json
 reports/
-nodes/
-relationships/
 communities/
 html/
 ```
@@ -56,7 +64,6 @@ That writes:
 SoftwareGraph.json
 graph.json
 cache.json
-indexes.json
 diagnostics.json
 metadata.json
 statistics.json

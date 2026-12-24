@@ -1,7 +1,8 @@
 ---
-title: "Notifications"
-description: "Subscribe to characteristic value changes and clean up correctly."
+title: Notifications
+description: Subscribe to characteristic value changes and clean up correctly.
 order: 1
+source: docs/guides/notifications.mdx
 ---
 
 Subscriptions deliver normalized `DataView` values and always return an
@@ -28,9 +29,9 @@ against hardware.
 ## Lifecycle
 
 <Callout type="warning">
-Notifications stop when the device disconnects. Subscriptions are not
-automatically restored on reconnect — re-subscribe after a new
-`connect()`.
+  Notifications stop when the device disconnects. Subscriptions are not
+  automatically restored on reconnect — re-subscribe after a new
+  `connect()`.
 </Callout>
 
 Listen for the drop and reflect it:

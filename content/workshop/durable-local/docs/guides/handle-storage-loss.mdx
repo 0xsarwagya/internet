@@ -1,7 +1,8 @@
 ---
-title: "Handle storage loss"
-description: "The failure modes that actually happen, and what to do about them."
+title: Handle storage loss
+description: 'The failure modes that actually happen, and what to do about them.'
 order: 3
+source: docs/guides/handle-storage-loss.mdx
 ---
 
 Browser storage disappears sometimes. This page names the scenarios and
@@ -99,6 +100,6 @@ data loss and `reset()` explicitly.
 
 `durable-local` commits state correctly. Browsers may still take it
 away. Applications that hold anything worth protecting should treat
-this package as *part of* durability — not the whole story. What is
+this package as _part of_ durability — not the whole story. What is
 worth surviving a lost device belongs on a server. What is worth
 surviving a refresh belongs here.

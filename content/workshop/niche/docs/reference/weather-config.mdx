@@ -1,0 +1,39 @@
+---
+title: Weather provider config
+description: >-
+  Every field of weather-providers.json, the limits on a request, and the
+  condition codes Niche knows.
+order: 2
+---
+
+The file holds a list of providers.
+
+| Field             | Required | Meaning                                                              |
+| ----------------- | -------- | -------------------------------------------------------------------- |
+| `id`              | Yes      | A name for the provider. Its key is stored in the Keychain under it. |
+| `name`            | Yes      | What the menu shows                                                  |
+| `url`             | Yes      | The address, with `{lat}` and `{lon}` where the coordinates go       |
+| `keyParam`        | No       | The query parameter that carries the API key                         |
+| `keyHeader`       | No       | The header that carries the API key                                  |
+| `map.temperature` | Yes      | The path to the temperature, in degrees Celsius                      |
+| `map.condition`   | Yes      | The path to a WMO weather code                                       |
+| `map.observedAt`  | No       | Accepted, and not used yet                                           |
+
+A provider with neither `keyParam` nor `keyHeader` needs no key. The day’s high and low come only from Open-Meteo.
+
+## Condition codes
+
+| Code     | Shown as     |
+| -------- | ------------ |
+| 0        | Clear        |
+| 1 to 2   | Mostly clear |
+| 3        | Overcast     |
+| 45 to 48 | Fog          |
+| 51 to 57 | Drizzle      |
+| 61 to 67 | Rain         |
+| 71 to 77 | Snow         |
+| 80 to 82 | Rain showers |
+| 85 to 86 | Snow showers |
+| 95 to 99 | Thunderstorm |
+
+Any other number shows “—”. A path that leads nowhere counts as 0, which reads as Clear, so check the mapping against a real response.

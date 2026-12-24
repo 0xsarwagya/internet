@@ -1,7 +1,8 @@
 ---
-title: "Searches and writes"
-description: "The four evidence boundaries the FHIR extension commits to."
+title: Searches and writes
+description: The four evidence boundaries the FHIR extension commits to.
 order: 2
+source: docs/fhir/searches-and-writes.mdx
 ---
 
 Every FHIR interaction has four moments the receipt commits to
@@ -28,7 +29,7 @@ to know what was returned.
 Which resource versions participated. When the FHIR server returns
 `meta.versionId`, the receipt records it verbatim. A versioned read
 (`GET /Patient/123/_history/7`) records `versionPinned: true` — a
-stronger claim about *requested* identity, not about the server's
+stronger claim about _requested_ identity, not about the server's
 honesty.
 
 ## 4. Mutation evidence
@@ -45,7 +46,7 @@ receipt and they differ.
 - That the resource is medically correct.
 - That the retrieval was complete when pagination is `partial` or
   `complete-first-page-only`.
-- That the workflow saw *every* FHIR resource the server holds — only
+- That the workflow saw _every_ FHIR resource the server holds — only
   what came through the instrumentation boundary.
 
 These limits are not footnotes. They are what `verifyFHIR` reports on

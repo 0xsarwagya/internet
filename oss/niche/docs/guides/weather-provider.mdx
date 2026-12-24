@@ -1,0 +1,47 @@
+---
+title: Bring your own weather
+description: Describe any weather API in a small JSON file and pick it from the Niche menu.
+order: 2
+---
+
+Open-Meteo works without a key. To use another service, describe it in a file.
+
+## Create the file
+
+Save this as `~/Library/Application Support/Niche/weather-providers.json`:
+
+```json
+[
+  {
+    "id": "my-weather",
+    "name": "My weather",
+    "url": "https://api.example.com/now?lat={lat}&lon={lon}&units=metric",
+    "keyParam": "appid",
+    "keyHeader": null,
+    "map": {
+      "temperature": "current.temp",
+      "condition": "current.wmo_code",
+      "observedAt": null
+    }
+  }
+]
+```
+
+## Pick it
+
+Open the menu bar icon, choose **Weather Source** and select the provider. If it needs a key, Niche asks for it and stores it in the Keychain.
+
+## Map the response
+
+`map` holds paths into the response. A number selects an item of a list, so `weather.0.id` is the `id` of the first entry of `weather`.
+
+- `temperature` must lead to a number in degrees Celsius.
+- `condition` must lead to a [WMO weather code](/docs/reference/weather-config#condition-codes).
+
+<Callout type="warning">
+Many services use condition codes of their own. The sample file in the repository maps OpenWeatherMap’s `weather.0.id`, which is not a WMO code, so the temperature is right but the condition shows as “—”.
+</Callout>
+
+## It does not appear in the menu
+
+Niche leaves out a provider it cannot use. Check that the address starts with `https`, that every field is there, and that the file is valid JSON. One syntax error drops the whole file.

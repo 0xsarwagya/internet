@@ -1,7 +1,8 @@
 ---
-title: "Installation"
-description: "Add the package and check what the runtime supports."
+title: Installation
+description: Add the package and check what the runtime supports.
 order: 1
+source: docs/getting-started/installation.mdx
 ---
 
 <Install package="@0xsarwagya/handoff" />
@@ -25,11 +26,11 @@ capabilities();
 ```
 
 Without Compression Streams, encoding degrades to uncompressed artifacts
-(they still work, just bigger); receiving a *compressed* artifact in such
+(they still work, just bigger); receiving a _compressed_ artifact in such
 a runtime fails with a typed `UNSUPPORTED` error.
 
 <Callout type="note">
-Handoff needs no network at all. Encoding, decoding, and the transfer
-itself happen entirely between the two devices — the only URL involved is
-your own application's receive route.
+  Handoff needs no network at all. Encoding, decoding, and the transfer
+  itself happen entirely between the two devices — the only URL involved is
+  your own application's receive route.
 </Callout>

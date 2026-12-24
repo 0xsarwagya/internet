@@ -1,0 +1,10 @@
+[
+  {"slug": "ghost", "repository": "0xsarwagya/ghost"},
+  {"slug": "handoff", "repository": "0xsarwagya/handoff"},
+  {"slug": "durable-local", "repository": "0xsarwagya/durable-local"},
+  {"slug": "agnostic-web-ble", "repository": "0xsarwagya/agnostic-web-ble"},
+  {"slug": "clinical-receipt", "repository": "0xsarwagya/clinical-receipt"},
+  {"slug": "ontoly", "repository": "0xsarwagya/ontoly"},
+  {"slug": "fyrmira-schema", "repository": "0xsarwagya/fyrmira-schema"},
+  {"slug": "niche", "repository": "0xsarwagya/niche"}
+]
