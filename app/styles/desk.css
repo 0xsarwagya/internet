@@ -16,20 +16,14 @@
   }
 
   .desk__items {
-    display: flex;
-    gap: 1.25rem;
-    margin-inline: -1.25rem;
-    padding: 1.5rem 1.25rem 2rem;
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: 1.25rem;
-    scrollbar-width: none;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 1.5rem 1rem;
+    align-items: center;
+    padding-bottom: 1.5rem;
   }
 
   .desk__item {
-    flex: none;
-    align-self: center;
-    scroll-snap-align: start;
     color: var(--object-ink);
     font-size: 0.875rem;
     line-height: 1.45;
@@ -55,13 +49,56 @@
     box-shadow: var(--lift-active);
   }
 
-  .desk__item--board { width: 17rem; }
-  .desk__item--cassette { --tilt: 3deg; width: 16rem; }
-  .desk__item--draft { --tilt: -2.5deg; width: 14.5rem; }
-  .desk__item--slate { --tilt: -2deg; width: 14.5rem; }
-  .desk__item--ticket { --tilt: -4deg; width: 17.5rem; }
-  .desk__item--book { --tilt: 4deg; width: 9.5rem; }
-  .desk__item--parcel { --tilt: 2.5deg; width: 14.5rem; }
+  .desk__item--cassette { --tilt: 3deg; }
+  .desk__item--draft { --tilt: -2.5deg; }
+  .desk__item--slate { --tilt: -2deg; }
+  .desk__item--ticket { --tilt: -3deg; }
+  .desk__item--book { --tilt: 4deg; }
+  .desk__item--parcel { --tilt: 2.5deg; }
+
+  @media (max-width: 39.99rem) {
+    .desk__item--board,
+    .desk__item--cassette,
+    .desk__item--ticket {
+      grid-column: span 2;
+    }
+
+    .desk__item--cassette {
+      width: 15rem;
+      justify-self: end;
+    }
+
+    .desk__item--ticket {
+      width: 17rem;
+    }
+
+    .desk__item--book {
+      width: 9.5rem;
+      justify-self: center;
+    }
+
+    .desk__item--draft .draft {
+      padding-inline: 0.875rem;
+      font-size: 0.8125rem;
+    }
+  }
+
+  @media (min-width: 40rem) {
+    .desk__items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 2rem 1.75rem;
+    }
+
+    .desk__item--board { width: 20.5rem; }
+    .desk__item--cassette { width: 16rem; }
+    .desk__item--draft { width: 14.5rem; }
+    .desk__item--slate { width: 14.5rem; }
+    .desk__item--ticket { width: 17.5rem; }
+    .desk__item--book { width: 9.5rem; }
+    .desk__item--parcel { width: 14.5rem; }
+  }
 
   .desk__thread {
     display: none;
@@ -88,9 +125,7 @@
 
     .desk__items {
       display: block;
-      margin: 0;
       padding: 0;
-      overflow: visible;
     }
 
     .desk__item {
@@ -101,7 +136,7 @@
       z-index: 1;
     }
 
-    .desk__item--board { left: 0; top: 1.5rem; width: 20.5rem; }
+    .desk__item--board { left: 0; top: 1.5rem; }
     .desk__item--cassette { left: 40rem; top: 1.25rem; }
     .desk__item--draft { left: 22.25rem; top: 0.5rem; }
     .desk__item--slate { left: 49.25rem; top: 13.75rem; }
@@ -378,8 +413,8 @@
   /* Parcel: it gets its stamp. */
   .parcel {
     position: relative;
-    height: 8.75rem;
-    padding: 1rem;
+    min-height: 8.75rem;
+    padding: 1rem 1rem 3rem;
     border-radius: 0.25rem;
     background: linear-gradient(90deg, transparent 44%, var(--object-line) 44% 56%, transparent 56%), var(--card-object);
   }
