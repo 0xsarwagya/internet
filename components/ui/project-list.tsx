@@ -3,18 +3,15 @@ import type { Project } from "@/lib/projects";
 
 import { SiteLink } from "./site-link";
 
-export type DownloadsByPackage = Readonly<Record<string, number>>;
-
-function projectFacts(project: Project, downloads: DownloadsByPackage): string[] {
-  const weekly = project.packageName ? downloads[project.packageName] : undefined;
+function projectFacts(project: Project, weeklyDownloads: number | undefined): string[] {
   return [
     project.status,
     project.license,
-    weekly === undefined ? undefined : `${weekly.toLocaleString("en")} npm downloads last week`,
+    weeklyDownloads === undefined ? undefined : `${weeklyDownloads.toLocaleString("en")} npm downloads last week`,
   ].filter((fact) => fact !== undefined);
 }
 
-function ProjectRow({ project, downloads }: { project: Project; downloads: DownloadsByPackage }) {
+function ProjectRow({ project, weeklyDownloads }: { project: Project; weeklyDownloads: number | undefined }) {
   return (
     <article className="project">
       <IconTile slug={project.slug} title={project.title} />
@@ -24,7 +21,7 @@ function ProjectRow({ project, downloads }: { project: Project; downloads: Downl
       </h3>
       <p className="project__summary">{project.summary}</p>
       <ul className="fact-row">
-        {projectFacts(project, downloads).map((fact) => (
+        {projectFacts(project, weeklyDownloads).map((fact) => (
           <li key={fact}>{fact}</li>
         ))}
         {project.repository && project.repository !== project.url ? (
@@ -42,16 +39,16 @@ function ProjectRow({ project, downloads }: { project: Project; downloads: Downl
 
 export function ProjectList({
   projects,
-  downloads = {},
+  downloadsBySlug = {},
 }: {
   projects: readonly Project[];
-  downloads?: DownloadsByPackage;
+  downloadsBySlug?: Readonly<Record<string, number>>;
 }) {
   return (
     <ul className="project-list">
       {projects.map((project) => (
         <li key={project.slug}>
-          <ProjectRow project={project} downloads={downloads} />
+          <ProjectRow project={project} weeklyDownloads={downloadsBySlug[project.slug]} />
         </li>
       ))}
     </ul>

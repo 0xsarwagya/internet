@@ -3,14 +3,14 @@ import { Masthead } from "@/components/ui/masthead";
 import { PageBody, pageMetadata } from "@/components/ui/page-body";
 import { ProjectList } from "@/components/ui/project-list";
 import { Section } from "@/components/ui/section";
-import { getWeeklyDownloads } from "@/lib/npm-downloads";
-import { getProjectsOnShelf, packageNamesOf } from "@/lib/projects";
+import { getDownloadsBySlug } from "@/lib/npm-downloads";
+import { getProjectsOnShelf } from "@/lib/projects";
 
 export const metadata = pageMetadata("open-source");
 
 export default async function OpenSourcePage() {
   const projects = getProjectsOnShelf("open-source");
-  const downloads = await getWeeklyDownloads(packageNamesOf(projects));
+  const downloads = await getDownloadsBySlug(projects);
   return (
     <>
       <Masthead heading="Open source" />
@@ -18,7 +18,7 @@ export default async function OpenSourcePage() {
         <PageBody slug="open-source" />
         <Section heading="Projects">
           <PlayingIcons>
-            <ProjectList projects={projects} downloads={downloads} />
+            <ProjectList projects={projects} downloadsBySlug={downloads} />
           </PlayingIcons>
         </Section>
       </div>

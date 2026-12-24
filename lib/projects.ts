@@ -33,6 +33,8 @@ export type Project = {
   repository?: string;
   license?: string;
   packageName?: string;
+  /** The start of every package name, for a project published as many packages. */
+  packageFamily?: string;
 };
 
 let cachedProjects: Project[] | null = null;
@@ -52,6 +54,7 @@ export function getAllProjects(): Project[] {
       repository: optionalText(file, "repository"),
       license: optionalText(file, "license"),
       packageName: optionalText(file, "package"),
+      packageFamily: optionalText(file, "packageFamily"),
     }))
     .sort((left, right) => right.date.localeCompare(left.date));
   return cachedProjects;
@@ -59,8 +62,4 @@ export function getAllProjects(): Project[] {
 
 export function getProjectsOnShelf(shelf: Project["shelf"]): Project[] {
   return getAllProjects().filter((project) => project.shelf === shelf);
-}
-
-export function packageNamesOf(projects: readonly Project[]): string[] {
-  return projects.flatMap((project) => project.packageName ?? []);
 }
