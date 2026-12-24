@@ -4,7 +4,7 @@ const ATTENTION_SPAN_MS = 3200;
 const NOTHING = -1;
 const CALM_QUERY = "(prefers-reduced-motion: reduce)";
 
-function useIsInView(target: RefObject<HTMLElement | null>): boolean {
+export function useIsInView(target: RefObject<HTMLElement | null>): boolean {
   const [isInView, setIsInView] = useState(false);
   useEffect(() => {
     if (!target.current) return;

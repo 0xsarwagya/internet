@@ -36,22 +36,6 @@ function ProjectRow({ project, downloads }: { project: Project; downloads: Downl
   );
 }
 
-/** Names and one-liners only. */
-export function ProjectIndex({ projects }: { projects: readonly Project[] }) {
-  return (
-    <ul className="project-index">
-      {projects.map(({ slug, url, title, summary }) => (
-        <li key={slug}>
-          <SiteLink href={url} className="text-link">
-            {title}
-          </SiteLink>
-          <p className="text-stone">{summary}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 export function ProjectList({
   projects,
   downloads = {},

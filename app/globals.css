@@ -1,6 +1,7 @@
 @import "tailwindcss" source("..");
 @import "./styles/layout.css";
 @import "./styles/desk.css";
+@import "./styles/made.css";
 @import "./styles/nonlinear.css";
 @import "./styles/reading.css";
 
@@ -103,6 +104,7 @@
   *::before,
   *::after {
     animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
 }

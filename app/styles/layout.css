@@ -284,23 +284,9 @@
     white-space: nowrap;
   }
 
-  .project-list,
-  .project-index {
+  .project-list {
     display: grid;
     gap: 1.5rem;
-  }
-
-  @media (min-width: 40rem) {
-    .project-index > li {
-      display: grid;
-      grid-template-columns: 11.5rem minmax(0, 1fr);
-      align-items: baseline;
-      column-gap: 1.5rem;
-    }
-
-    .project-index a {
-      justify-self: start;
-    }
   }
 
   .project__title {
