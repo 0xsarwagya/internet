@@ -29,8 +29,8 @@ function DoorwayRow({ doorway: { title, detail, url, mark } }: { doorway: Doorwa
 function ProfileIcon({ profile: { label, url, icon } }: { profile: Profile }) {
   return (
     <li>
-      <a href={url} rel="me" title={label} className="me__profile">
-        <span aria-hidden className="me__icon" style={{ maskImage: `url(/logos/${icon}.svg)` }} />
+      <a href={url} rel="me" title={label} className="me-page__profile">
+        <span aria-hidden className="me-page__icon" style={{ maskImage: `url(/logos/${icon}.svg)` }} />
         <span className="sr-only">{label}</span>
       </a>
     </li>
@@ -40,25 +40,25 @@ function ProfileIcon({ profile: { label, url, icon } }: { profile: Profile }) {
 export default function MePage() {
   const { city, country } = CURRENT_PLACE;
   return (
-    <div className="me">
+    <div className="me-page">
       <JsonLd data={personJsonLd(SITE.person)} />
-      <header className="me__top">
-        <p lang="hi" className="me__name">
+      <header className="me-page__top">
+        <p lang="hi" className="me-page__name">
           सर्वज्ञ
         </p>
         <h1>{getPage("me").heading}</h1>
         <PageBody slug="me" />
-        <p className="me__place">
+        <p className="me-page__place">
           {city}, {country.name}
         </p>
       </header>
       <PlayingIcons>
-        <ul className="me__doorways">
+        <ul className="me-page__doorways">
           {getDoorways().map((doorway) => (
             <DoorwayRow key={doorway.url} doorway={doorway} />
           ))}
         </ul>
-        <ul className="me__profiles" aria-label="Profiles">
+        <ul className="me-page__profiles" aria-label="Profiles">
           {[...PROFILES, FILM_PROFILE].map((profile) => (
             <ProfileIcon key={profile.url} profile={profile} />
           ))}

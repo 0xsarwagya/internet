@@ -124,3 +124,13 @@
     pointer-events: none;
   }
 }
+
+/* High contrast replaces backgrounds, and these marks are nothing but one. */
+@media (forced-colors: active) {
+  .logo,
+  .icon-tile__logo,
+  .me-page__icon {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
