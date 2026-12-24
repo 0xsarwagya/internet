@@ -21,6 +21,8 @@ export type Project = {
   slug: string;
   title: string;
   summary: string;
+  /** One short line, for places too small for the summary. */
+  tagline: string;
   shelf: (typeof SHELVES)[number];
   status: (typeof STATUSES)[number];
   /** The day the repository or site went public. */
@@ -29,7 +31,6 @@ export type Project = {
   repository?: string;
   license?: string;
   packageName?: string;
-  isFeatured: boolean;
 };
 
 let cachedProjects: Project[] | null = null;
@@ -40,6 +41,7 @@ export function getAllProjects(): Project[] {
       slug: file.slug,
       title: requireText(file, "title"),
       summary: requireText(file, "summary"),
+      tagline: requireText(file, "tagline"),
       shelf: requireOneOf(file, "shelf", SHELVES),
       status: requireOneOf(file, "status", STATUSES),
       date: requireDate(file, "date"),
@@ -47,7 +49,6 @@ export function getAllProjects(): Project[] {
       repository: optionalText(file, "repository"),
       license: optionalText(file, "license"),
       packageName: optionalText(file, "package"),
-      isFeatured: file.fields.featured === true,
     }))
     .sort((left, right) => right.date.localeCompare(left.date));
   return cachedProjects;

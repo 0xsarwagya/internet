@@ -9,6 +9,7 @@ import { getArchive, type Entry } from "./archive";
 import { getNotes, getWriting } from "./articles";
 import { toPlainMarkdown } from "./markdown";
 import { connectedIdeas, IDEAS } from "./nonlinear";
+import { getEverythingMade, type Made } from "./made";
 import { getAllPages, HOME_SLUG } from "./pages";
 import { getAllProjects } from "./projects";
 import { absoluteUrl } from "./seo/canonical";
@@ -32,6 +33,10 @@ const NONLINEAR_PATH = "/experiments/nonlinear";
 const NONLINEAR_FILE = "content/experiments/nonlinear.mdx";
 
 const linkTo = (title: string, url: string) => `[${title}](${absoluteUrl(SITE, url)})`;
+
+const madeLine = ({ title, url, kind, tagline }: Made) => `- ${linkTo(title, url)} (${kind}): ${tagline}`;
+
+const madeList = () => ["## Things I’ve made", getEverythingMade().map(madeLine).join("\n")].join("\n\n");
 
 const entryLine = ({ title, url, summary, date }: Entry) =>
   `- ${linkTo(title, url)} (${date}): ${summary}`;
@@ -75,7 +80,7 @@ function whereaboutsList(): string {
 
 /** What a page's template adds below its text. */
 const PAGE_LISTINGS: Record<string, () => string> = {
-  [HOME_SLUG]: () => `${whereaboutsList()}\n\n${sectionList()}`,
+  [HOME_SLUG]: () => `${whereaboutsList()}\n\n${madeList()}\n\n${sectionList()}`,
   work: experienceList,
   "open-source": () => entryList(["open-source"]),
   experiments: () => entryList(["experiment"]),
