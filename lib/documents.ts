@@ -13,7 +13,14 @@ import { getArchive, type Entry } from "./archive";
 import { getNotes, getWriting } from "./articles";
 import { getDoorways } from "./doorways";
 import { toPlainMarkdown } from "./markdown";
-import { connectedIdeas, IDEAS } from "./nonlinear";
+import {
+  BRAIN_LAYERS,
+  BRAIN_LIMITS,
+  BRAIN_MESSAGE,
+  BRAIN_SOURCES,
+  describeTopic,
+} from "./adhd-brain";
+import { describeBridges, IDEAS } from "./nonlinear";
 import { getEverythingMade, type Made } from "./made";
 import { getAllPages, HOME_SLUG } from "./pages";
 import { getAllProjects, getProjectsOnShelf, type Project } from "./projects";
@@ -96,11 +103,23 @@ const experienceList = () =>
 
 const ideaList = () =>
   [
-    "## Every idea, in words\n",
-    ...IDEAS.map(({ id, label, note }) => {
-      const neighbours = connectedIdeas(id).map((idea) => idea.label);
-      return `- **${label}**: ${note} Connects to ${neighbours.join(", ")}.`;
-    }),
+    "## Every interest, in words\n",
+    ...IDEAS.map(({ id, title, note }) => `- **${title}**: ${note} ${describeBridges(id)}`),
+  ].join("\n");
+
+const brainNotes = () =>
+  [
+    "## ADHD, the brain in motion\n",
+    `${BRAIN_MESSAGE}\n`,
+    `${BRAIN_LIMITS}\n`,
+    ...BRAIN_LAYERS.flatMap(({ title, summary, topics }) => [
+      `### ${title}\n`,
+      `${summary}\n`,
+      ...topics.map((topic) => `- **${topic.title}**: ${describeTopic(topic)}`),
+      "",
+    ]),
+    "### Sources\n",
+    ...BRAIN_SOURCES.map(({ label, url }) => `- [${label}](${url})`),
   ].join("\n");
 
 const whereaboutsLine = () => `${CURRENT_PLACE.city}, ${CURRENT_PLACE.country.name}`;
@@ -233,6 +252,7 @@ function nonlinearDocument(): SiteDocument {
         project.title,
         project.summary,
         toPlainMarkdown(readBody(NONLINEAR_FILE), NONLINEAR_FILE),
+        brainNotes(),
         ideaList(),
       ),
   };

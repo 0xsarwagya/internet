@@ -1,22 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { Idea } from "@/lib/nonlinear";
+import { playWhileVisible } from "@/lib/play-while-visible";
 
 import type { StrandRenderer } from "./strand-renderer";
 
-const isMotionReduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Plays the renderer only while its canvas is on screen and motion is welcome. */
-function playWhileVisible(canvas: HTMLCanvasElement, renderer: StrandRenderer) {
-  const observer = new IntersectionObserver(([entry]) => {
-    renderer.setPlaying(Boolean(entry?.isIntersecting) && !isMotionReduced());
-  });
-  observer.observe(canvas);
-  return () => observer.disconnect();
-}
-
 /** Reports whether the GPU is drawing, so the caller can keep its SVG when it is not. */
-export function useStrands(ideas: readonly Idea[], selectedId: number | null) {
+export function useStrands(ideas: readonly Idea[], selectedId: string | null) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<StrandRenderer | null>(null);
   const sceneRef = useRef({ ideas, selectedId });
