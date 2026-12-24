@@ -6,7 +6,7 @@
  *
  * Usage:
  *   node scripts/oss-sync.mjs <path-to-project-repo>
- *     [--repo owner/name] [--commit sha] [--out apps/oss/content/projects]
+ *     [--repo owner/name] [--commit sha] [--out content/workshop]
  *
  * The script validates before it copies, and only ever touches the snapshot
  * directory belonging to the project's own slug.
@@ -20,9 +20,11 @@ import process from "node:process";
 
 const SUPPORTED_SCHEMA = 1;
 const SUPPORTED_MDX = 1;
+const DEFAULT_OUT = "content/workshop";
+const RETIRED_OUT = "apps/oss/content/projects";
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
-/** The semantic MDX vocabulary implemented by @0xsarwagya/ui (mdxVersion 1). */
+/** The semantic MDX vocabulary implemented in components/mdx (mdxVersion 1). */
 const SEMANTIC_VOCABULARY = new Set([
   "ProjectHero",
   "DemoVideo",
@@ -51,7 +53,7 @@ function fail(message) {
 }
 
 function parseArgs(argv) {
-  const args = { out: "apps/oss/content/projects" };
+  const args = { out: DEFAULT_OUT };
   const positional = [];
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -62,6 +64,9 @@ function parseArgs(argv) {
   }
   if (positional.length !== 1) {
     fail("Expected exactly one argument: the path to the project repository.");
+  }
+  if (path.normalize(args.out).endsWith(RETIRED_OUT)) {
+    fail(`${RETIRED_OUT} is gone. Publish to ${DEFAULT_OUT} instead.`);
   }
   args.projectPath = path.resolve(positional[0]);
   return args;
@@ -90,7 +95,7 @@ function validateMdx(filePath, { requireTitle }) {
     }
     if (!IMPLEMENTED_VOCABULARY.has(name)) {
       fail(
-        `Semantic component <${name} /> is in the vocabulary but not yet implemented by the renderer.\n\nFile:\n  ${filePath}\n\nImplement it in packages/ui/src/mdx before publishing content that uses it.`,
+        `Semantic component <${name} /> is in the vocabulary but not yet implemented by the renderer.\n\nFile:\n  ${filePath}\n\nImplement it in components/mdx before publishing content that uses it.`,
       );
     }
   }
