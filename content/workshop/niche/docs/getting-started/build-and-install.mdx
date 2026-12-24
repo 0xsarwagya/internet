@@ -46,12 +46,12 @@ A debug build carries a flag that makes it debuggable, and macOS does not rememb
 
 ## Keep permissions across rebuilds
 
-Without a certificate, every build has a new signature, so macOS asks again after each one. A certificate of your own fixes that:
+Without a certificate, every build has a new signature, so macOS asks again after each one. The install script always signs that way and resets the permission. To keep it, sign with a certificate of your own and install the app yourself:
 
 1. In Keychain Access, open **Certificate Assistant**, then **Create a Certificate**.
 2. Name it `Niche Dev`. Choose **Self Signed Root** and **Code Signing**.
-3. Build with it:
+3. Build with it, then copy `Niche.app` from the build products to `/Applications`:
 
 ```sh
-xcodebuild build -scheme Niche -destination 'platform=macOS' CODE_SIGN_IDENTITY="Niche Dev"
+xcodebuild build -scheme Niche -configuration Release -destination 'platform=macOS' CODE_SIGN_IDENTITY="Niche Dev" CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
 ```

@@ -12,7 +12,7 @@ The generated client knows the device. It does not know your Bluetooth library, 
 
 Each call gets the characteristic’s address: `serviceUuid`, `characteristicUuid` and `instance`. `instance` counts from 0 among characteristics with the same UUID in one service, which is how two temperatures are told apart.
 
-This one is for Web Bluetooth:
+This one is for Web Bluetooth. It finds the device by the name it advertises, `Thermo` in the [Zephyr guide](/docs/guides/zephyr):
 
 ```ts title="thermo-connection.ts"
 import {
@@ -23,7 +23,7 @@ import {
 
 export async function connectThermo() {
   const device = await navigator.bluetooth.requestDevice({
-    filters: [{ services: [THERMO_SERVICE_UUIDS.thermo] }],
+    filters: [{ name: "Thermo" }],
     optionalServices: Object.values(THERMO_SERVICE_UUIDS),
   });
   const server = await device.gatt!.connect();
@@ -36,7 +36,7 @@ export async function connectThermo() {
 
   return createThermo({
     read: async (address) => (await find(address)).readValue(),
-    write: async (address, value) => (await find(address)).writeValueWithResponse(value),
+    write: async (address, value) => (await find(address)).writeValueWithResponse(new Uint8Array(value)),
     subscribe: async (address, listener) => {
       const characteristic = await find(address);
       const forward = () => listener(characteristic.value!);

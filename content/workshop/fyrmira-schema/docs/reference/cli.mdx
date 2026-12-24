@@ -31,6 +31,6 @@ import { compileSchema, findSchemaChanges } from "@fyrmira/schema-compiler";
 const { deviceName, files, problems, warnings } = compileSchema(source, "schema/thermo.yaml");
 ```
 
-`compileSchema` never touches the disk. Each file has a `path`, a `language` and its `contents`. When `problems` is not empty, `files` is.
+`compileSchema` never touches the disk. Each file has a `path`, a `language` and its `contents`. When there are `problems`, `files` is empty.
 
 `findSchemaChanges(shippedSource, currentSource, schemaPath)` returns `changes`, each with a `key`, a `message` and `isBreaking`, and `problems` when either schema does not parse.

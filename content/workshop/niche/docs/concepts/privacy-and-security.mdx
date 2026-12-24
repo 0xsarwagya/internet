@@ -8,16 +8,18 @@ order: 2
 
 ## Keys
 
-An API key for a weather provider is stored in the macOS Keychain. It is never written to the config file, to preferences or to logs, and it is sent only to that provider’s own host.
+An API key for a weather provider is stored in the macOS Keychain. It is never written to the config file, to preferences or to logs, and it goes out with each request to the address in that provider’s config. Add a key only for a provider you trust.
 
 ## Weather configs are not trusted
 
 You might copy a provider config from someone else, so Niche checks each one:
 
 - The address must use `https`.
-- It must not point at your own machine or a `.local` host.
+- `localhost`, `127.0.0.1` and names ending in `.local` are refused.
 - A request gives up after 8 seconds.
 - A response larger than 256 KB is refused.
+
+These checks catch mistakes. They do not make a config from a stranger safe, so read it before you add it.
 
 A config that fails is left out of the menu, and Open-Meteo stays available.
 
