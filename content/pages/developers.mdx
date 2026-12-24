@@ -53,11 +53,11 @@ The kinds are `page`, `essay`, `take`, `note`, `project`, `documentation` and `e
 
 ## Errors
 
-Addresses under `/api` answer errors as JSON, in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) format:
+`/api/content` and unknown endpoints under `/api` answer errors as JSON, in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) format:
 
 ```json
 {
-  "title": "Not found",
+  "title": "Not Found",
   "status": 404,
   "detail": "No API endpoint has this address.",
   "code": "not_found",

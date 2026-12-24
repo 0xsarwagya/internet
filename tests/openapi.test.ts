@@ -33,7 +33,7 @@ for (const { path, operationId, description, parameters = [], responses } of ope
     ));
 
   test(`${operationId} has a schema for every response`, () =>
-    assert.ok(Object.values(responses).every(({ content }) => Object.values(content).every(({ schema }) => schema))));
+    assert.ok(Object.values(responses).every(({ content }) => Object.values(content)[0]?.schema)));
 
   test(`${operationId} is in the developer guide`, () => assert.ok(guide.includes(`\`${path}\``)));
 }

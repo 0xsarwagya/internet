@@ -4,14 +4,13 @@ import { prefersMarkdown } from "@/lib/accept";
 import { problemResponse } from "@/lib/problem";
 import { SITE } from "@/lib/site";
 
-const CONTENT_API = "/api/content";
 const READ_METHODS = ["GET", "HEAD"];
 
 export const config = {
   matcher: [
     "/api/content",
     {
-      source: "/((?!_next/|api/|og(?:/|$)|oss-assets/|photography/|.*\\.[a-z0-9]+$).*)",
+      source: "/((?!_next/|api(?:/|$)|og(?:/|$)|oss-assets/|photography/|.*\\.[a-z0-9]+$).*)",
       missing: [{ type: "header", key: "rsc" }],
     },
   ],
@@ -23,7 +22,7 @@ const PAGE_VARY = "rsc, next-router-state-tree, next-router-prefetch, next-route
 const refuseMethod = () =>
   problemResponse(
     {
-      title: "Method not allowed",
+      title: "Method Not Allowed",
       status: 405,
       detail: "The content API is read-only.",
       code: "method_not_allowed",
@@ -34,7 +33,7 @@ const refuseMethod = () =>
 
 /** Serves the Markdown twin of a page to clients that ask for text/markdown, and keeps the content API read-only. */
 export function proxy(request: NextRequest) {
-  if (request.nextUrl.pathname === CONTENT_API) {
+  if (request.nextUrl.pathname.startsWith("/api/")) {
     return READ_METHODS.includes(request.method) ? NextResponse.next() : refuseMethod();
   }
   if (!prefersMarkdown(request.headers.get("accept"))) {
