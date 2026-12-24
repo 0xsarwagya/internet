@@ -1,0 +1,290 @@
+@layer components {
+  .made {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1.25rem;
+  }
+
+  @media (min-width: 40rem) {
+    .made {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .made__item {
+    position: relative;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .made__link {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+    color: var(--color-ink);
+    font-size: 1rem;
+    font-weight: 560;
+  }
+
+  .made__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .icon-tile {
+    --tile: #171717;
+    --tile-mark: #f5f5f5;
+    --tile-edge: #303030;
+    --glide: cubic-bezier(0.77, 0, 0.175, 1);
+    --settle: cubic-bezier(0.23, 1, 0.32, 1);
+
+    display: block;
+    flex: none;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 1.25rem;
+    background: var(--tile);
+    color: var(--tile-mark);
+    box-shadow: inset 0 0 0 1px var(--tile-edge);
+    transition: transform 250ms var(--settle);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .made__item:hover .icon-tile,
+    .project:hover .icon-tile {
+      transform: translateY(-3px) scale(1.04);
+    }
+  }
+
+  .made__link:active .icon-tile {
+    transform: scale(0.97);
+  }
+
+  .icon-tile__logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: currentColor;
+    mask: center / contain no-repeat;
+  }
+
+  .icon-tile--initial {
+    display: grid;
+    place-items: center;
+    font-weight: 560;
+  }
+
+  .project .icon-tile,
+  .history .icon-tile {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+  }
+
+  .history .icon-tile:not(.icon-tile--initial) {
+    padding: 0.5rem;
+  }
+
+  .made__tagline {
+    margin-top: 0.125rem;
+    text-wrap: pretty;
+  }
+
+  .made__kind {
+    color: var(--color-stone);
+  }
+
+  .playing-icons__pause {
+    margin-top: 1.5rem;
+  }
+
+  @media (scripting: none), (prefers-reduced-motion: reduce) {
+    .playing-icons__pause {
+      display: none;
+    }
+  }
+
+  .mark {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+
+  .mark * {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation-duration: 4.5s;
+    animation-iteration-count: infinite;
+    animation-timing-function: var(--glide);
+  }
+
+  .mark g[transform],
+  .mark path[transform] {
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+
+  .mark .line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mark .line--thick { stroke-width: 4; }
+  .mark .dim { opacity: 0.4; }
+  .mark .cut { fill: var(--tile); }
+  .mark .cut-line { stroke: var(--tile); }
+
+  .mark__initial {
+    font-size: 32px;
+    font-weight: 560;
+  }
+
+  .mark__bars { opacity: 0; }
+  .mark__letter { fill: var(--tile-mark); }
+  .mark__pocket { fill: #8f8f8f; }
+  .mark__flap { fill: #c4c4c4; transform-origin: top; }
+  .mark__island { transform-origin: top; }
+  .mark__thought { stroke-dasharray: 100; }
+  .mark__check { stroke-dasharray: 100; }
+  .mark__said { transform-origin: 0 100%; }
+  .mark__reply { fill: #8f8f8f; transform-origin: 100% 100%; }
+
+  .playing-icons[data-playing] {
+    .mark__node { animation-name: mark-node; animation-duration: 3.6s; }
+    .mark__node:nth-of-type(2) { animation-delay: 0.4s; }
+    .mark__node:nth-of-type(3) { animation-delay: 0.8s; }
+    .mark__body { animation: mark-float 3.2s ease-in-out infinite; }
+    .mark__eyes { animation-name: mark-look; animation-duration: 6.4s; }
+    .mark__island { animation-name: mark-island; }
+    .mark__bars { animation-name: mark-bars; }
+    .mark__bars rect { animation: mark-bar 0.7s ease-in-out infinite alternate; }
+    .mark__bars rect:nth-child(2) { animation-delay: -0.45s; }
+    .mark__bars rect:nth-child(3) { animation-delay: -0.2s; }
+    .mark__bars rect:nth-child(4) { animation-delay: -0.6s; }
+    .mark__flap { animation-name: mark-flap; animation-duration: 5s; }
+    .mark__letter { animation-name: mark-letter; animation-duration: 5s; }
+    .mark__state { animation-name: mark-pass; }
+    .mark__thought { animation-name: mark-draw; animation-duration: 5.5s; }
+    .mark__check { animation-name: mark-draw; animation-duration: 5s; }
+    .mark__paper { animation-name: mark-print; animation-duration: 5s; animation-timing-function: var(--settle); }
+    .mark__said { animation-name: mark-say; animation-timing-function: var(--settle); }
+    .mark__reply { animation-name: mark-reply; animation-timing-function: var(--settle); }
+    .mark__wave { animation-name: mark-wave; animation-duration: 2.4s; animation-timing-function: ease-in-out; }
+    .mark__wave--far { animation-name: mark-wave-far; }
+    .mark__model { animation-name: mark-agree; }
+    .mark__model--other { animation-name: mark-agree-other; }
+    .mark__output { animation-name: mark-node; animation-duration: 3s; }
+    .mark__output:nth-of-type(3) { animation-delay: 0.25s; }
+    .mark__output:nth-of-type(4) { animation-delay: 0.5s; }
+    .mark__typing { animation: mark-typing 1.6s ease-in-out infinite; }
+    .mark__typing:nth-of-type(2) { animation-delay: 0.18s; }
+    .mark__typing:nth-of-type(3) { animation-delay: 0.36s; }
+    .mark__refresh { animation-name: mark-refresh; animation-duration: 3.6s; }
+  }
+
+  @keyframes mark-node {
+    0%, 45%, 100% { transform: scale(1); }
+    18% { transform: scale(1.3); }
+  }
+
+  @keyframes mark-float {
+    50% { transform: translateY(-4px); }
+  }
+
+  @keyframes mark-look {
+    0%, 14%, 100% { transform: none; }
+    20%, 40% { transform: translateX(4px); }
+    46%, 64% { transform: translateX(-4px); }
+    70%, 84% { transform: none; }
+    87% { transform: scaleY(0.1); }
+    90% { transform: none; }
+  }
+
+  @keyframes mark-island {
+    0%, 12%, 88%, 100% { transform: none; }
+    26%, 74% { transform: scale(2, 2.6); }
+  }
+
+  @keyframes mark-bars {
+    0%, 22%, 76%, 100% { opacity: 0; }
+    32%, 68% { opacity: 1; }
+  }
+
+  @keyframes mark-bar {
+    from { transform: scaleY(0.35); }
+  }
+
+  @keyframes mark-flap {
+    0%, 8%, 92%, 100% { transform: scaleY(1); }
+    24%, 76% { transform: scaleY(-0.8); }
+  }
+
+  @keyframes mark-letter {
+    0%, 22%, 78%, 100% { transform: none; }
+    40%, 62% { transform: translateY(-12px); }
+  }
+
+  @keyframes mark-pass {
+    0%, 12%, 100% { transform: none; }
+    38%, 62% { transform: translateX(28px); }
+    88% { transform: none; }
+  }
+
+  @keyframes mark-draw {
+    0% { stroke-dashoffset: 100; }
+    45%, 100% { stroke-dashoffset: 0; }
+  }
+
+  @keyframes mark-print {
+    0% { transform: translateY(-10px); opacity: 0; }
+    14%, 94% { transform: none; opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes mark-say {
+    0% { transform: scale(0.8); opacity: 0; }
+    10%, 92% { transform: none; opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes mark-reply {
+    0%, 30% { transform: scale(0.8); opacity: 0; }
+    40%, 92% { transform: none; opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes mark-wave {
+    0%, 100% { opacity: 1; }
+    40% { opacity: 0.2; }
+  }
+
+  @keyframes mark-wave-far {
+    0%, 100% { opacity: 0.4; }
+    15% { opacity: 0; }
+    60% { opacity: 0.9; }
+  }
+
+  @keyframes mark-agree {
+    0%, 10%, 90%, 100% { transform: none; }
+    40%, 60% { transform: translateX(8px); }
+  }
+
+  @keyframes mark-agree-other {
+    0%, 10%, 90%, 100% { transform: none; }
+    40%, 60% { transform: translateX(-8px); }
+  }
+
+  @keyframes mark-typing {
+    0%, 55%, 100% { transform: none; }
+    25% { transform: translateY(-5px); }
+  }
+
+  @keyframes mark-refresh {
+    0%, 15% { transform: none; }
+    60%, 100% { transform: rotate(1turn); }
+  }
+}

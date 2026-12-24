@@ -1,0 +1,72 @@
+---
+title: Connect the TypeScript client
+description: >-
+  Give the generated client a transport for Web Bluetooth or React Native, then
+  read, write and subscribe.
+order: 3
+---
+
+The generated client knows the device. It does not know your Bluetooth library, so you hand it a transport with three or four functions.
+
+## The transport
+
+Each call gets the characteristic’s address: `serviceUuid`, `characteristicUuid` and `instance`. `instance` counts from 0 among characteristics with the same UUID in one service, which is how two temperatures are told apart.
+
+This one is for Web Bluetooth. It finds the device by the name it advertises, `Thermo` in the [Zephyr guide](/docs/guides/zephyr):
+
+```ts title="thermo-connection.ts"
+import {
+  createThermo,
+  THERMO_SERVICE_UUIDS,
+  type ThermoCharacteristicAddress,
+} from "./gen/thermo.ts";
+
+export async function connectThermo() {
+  const device = await navigator.bluetooth.requestDevice({
+    filters: [{ name: "Thermo" }],
+    optionalServices: Object.values(THERMO_SERVICE_UUIDS),
+  });
+  const server = await device.gatt!.connect();
+
+  async function find({ serviceUuid, characteristicUuid, instance }: ThermoCharacteristicAddress) {
+    const service = await server.getPrimaryService(serviceUuid);
+    const matches = await service.getCharacteristics(characteristicUuid);
+    return matches[instance];
+  }
+
+  return createThermo({
+    read: async (address) => (await find(address)).readValue(),
+    write: async (address, value) => (await find(address)).writeValueWithResponse(new Uint8Array(value)),
+    subscribe: async (address, listener) => {
+      const characteristic = await find(address);
+      const forward = () => listener(characteristic.value!);
+      characteristic.addEventListener("characteristicvaluechanged", forward);
+      await characteristic.startNotifications();
+      return () => characteristic.removeEventListener("characteristicvaluechanged", forward);
+    },
+  });
+}
+```
+
+`writeWithoutResponse` is a fourth function, needed only when a characteristic uses `write_without_response`.
+
+## Use it
+
+```ts
+const thermo = await connectThermo();
+
+const percent = await thermo.battery.read();
+await thermo.interval.write(500);
+
+const stop = await thermo.temperature.subscribe((celsius) => {
+  if (celsius === undefined) return; // the device has no reading yet
+  console.log(`${celsius} °C`);
+});
+```
+
+## What it checks
+
+- Ranges, enum values, array lengths and string lengths, before anything is written.
+- Whole steps: a value counted in whole steps refuses a fraction, and a scaled value rounds to its nearest step.
+- The length of every value it reads. A wrong length throws an error that names the characteristic.
+- An enum position it does not know reads as `undefined`, so older apps survive newer firmware.

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "mdxVersion": 1,
+  "slug": "fyrmira-schema",
+  "name": "Fyrmira schema compiler",
+  "packageName": "@fyrmira/schema-compiler",
+  "install": "npm install --save-dev @fyrmira/schema-compiler",
+  "description": "Compiles one Bluetooth device schema into a firmware C header, GATT tables for Zephyr and NimBLE, a typed TypeScript client and the docs.",
+  "status": "live",
+  "license": "MIT",
+  "language": "TypeScript",
+  "runtime": "Node 20 or later",
+  "repository": "https://github.com/0xsarwagya/fyrmira-schema",
+  "homepage": "https://www.fyrmira.dev/playground/"
+}

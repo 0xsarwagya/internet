@@ -1,0 +1,136 @@
+@import "tailwindcss" source("..");
+@import "./styles/layout.css";
+@import "./styles/desk.css";
+@import "./styles/made.css";
+@import "./styles/me.css";
+@import "./styles/nonlinear.css";
+@import "./styles/reading.css";
+@import "./styles/stage.css";
+@import "./styles/tech.css";
+
+@theme {
+  --color-paper: #ffffff;
+  --color-wash: #f4f4f4;
+  --color-ink: #171717;
+  --color-text: #3b3b3b;
+  --color-stone: #6b6b6b;
+  --color-line: #dedede;
+
+  /* Names that synchronized project content still uses. */
+  --color-graphite: var(--color-text);
+  --color-rust: var(--color-ink);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, Menlo, monospace;
+  --font-serif: var(--font-sans);
+  --font-body: var(--font-sans);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --color-paper: #111111;
+      --color-wash: #1e1e1e;
+      --color-ink: #f5f5f5;
+      --color-text: #d6d6d6;
+      --color-stone: #969696;
+      --color-line: #303030;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"],
+  .night {
+    --color-paper: #111111;
+    --color-wash: #1e1e1e;
+    --color-ink: #f5f5f5;
+    --color-text: #d6d6d6;
+    --color-stone: #969696;
+    --color-line: #303030;
+    color-scheme: dark;
+  }
+
+  .night {
+    background: var(--color-paper);
+    color: var(--color-text);
+  }
+
+  html {
+    background: var(--color-paper);
+    scrollbar-color: var(--color-stone) var(--color-paper);
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.75;
+    letter-spacing: -0.024em;
+    font-kerning: normal;
+    -webkit-font-smoothing: antialiased;
+    caret-color: currentColor;
+  }
+
+  h1,
+  h2,
+  h3 {
+    color: var(--color-ink);
+    font-size: 1rem;
+    font-weight: 560;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  :focus-visible {
+    border-radius: 2px;
+    outline: 2px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+@media (scripting: none) {
+  .stage__pause,
+  .code__copy,
+  .desk__pause,
+  .playing-icons__pause {
+    display: none;
+  }
+
+  .stage__beats button {
+    pointer-events: none;
+  }
+}
+
+/* High contrast replaces backgrounds, and these marks are nothing but one. */
+@media (forced-colors: active) {
+  .logo,
+  .icon-tile__logo,
+  .me-page__icon {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

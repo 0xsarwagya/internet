@@ -1,0 +1,38 @@
+---
+title: Privacy and security
+description: >-
+  Where Niche keeps API keys, how it treats weather configs you import, and how
+  to report a problem.
+order: 2
+---
+
+## Keys
+
+An API key for a weather provider is stored in the macOS Keychain. It is never written to the config file, to preferences or to logs, and it goes out with each request to the address in that provider’s config. If that address redirects, a key sent as a header follows the redirect. Add a key only for a provider you trust.
+
+## Weather configs are not trusted
+
+You might copy a provider config from someone else, so Niche checks each one:
+
+- The address must use `https`.
+- `localhost`, `127.0.0.1` and names ending in `.local` are refused.
+- A request gives up after 8 seconds.
+- A response larger than 256 KB is refused.
+
+These checks catch mistakes. They do not make a config from a stranger safe, so read it before you add it.
+
+A config that fails is left out of the menu, and Open-Meteo stays available.
+
+## The inbox is local
+
+<Callout type="warning">
+  Any program that runs as you can put a question in the inbox folder and read the reply. Treat a question in the notch as coming from your own machine, not from a verified sender, and never type a password into one.
+</Callout>
+
+## Signing
+
+Niche is signed without an Apple Developer account, so it is not notarized.
+
+## Report a vulnerability
+
+Report it privately through the repository’s [Security tab](https://github.com/0xsarwagya/niche/security), not in a public issue.

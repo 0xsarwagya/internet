@@ -1,0 +1,57 @@
+---
+title: Build and install
+description: >-
+  Build Niche from source on macOS 14 or later and install it in Applications
+  with one script.
+order: 1
+---
+
+There is no published download yet, so you build Niche yourself.
+
+## What you need
+
+- macOS 14 or later
+- Xcode 16 or later
+- [XcodeGen](https://github.com/yonaskolb/XcodeGen): `brew install xcodegen`
+
+## Install it
+
+```sh
+git clone https://github.com/0xsarwagya/niche.git
+cd niche
+apps/macos/scripts/install.sh
+```
+
+The script builds a release version, replaces `/Applications/Niche.app`, resets Niche’s Accessibility permission so macOS asks once for the new build, and opens the app.
+
+## Work on it in Xcode
+
+```sh
+cd apps/macos
+xcodegen generate
+open Niche.xcodeproj
+```
+
+The project file is generated. Change `project.yml`, never `Niche.xcodeproj`.
+
+Run the tests from the command line:
+
+```sh
+xcodebuild test -scheme Niche -destination 'platform=macOS'
+```
+
+## Why not just press Run
+
+A debug build carries a flag that makes it debuggable, and macOS does not remember Accessibility permission for a debuggable app. It would ask on every launch. The install script builds without that flag and refuses to install a build that still has it.
+
+## Keep permissions across rebuilds
+
+Without a certificate, every build has a new signature, so macOS asks again after each one. The install script always signs that way and resets the permission. To keep it, sign with a certificate of your own and install the app yourself:
+
+1. In Keychain Access, open **Certificate Assistant**, then **Create a Certificate**.
+2. Name it `Niche Dev`. Choose **Self Signed Root** and **Code Signing**.
+3. Build with it, then copy `Niche.app` from `build/Build/Products/Release` to `/Applications`:
+
+```sh
+xcodebuild build -scheme Niche -configuration Release -derivedDataPath build -destination 'platform=macOS' CODE_SIGN_IDENTITY="Niche Dev" CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
+```

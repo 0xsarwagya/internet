@@ -1,0 +1,21 @@
+---
+title: Warnings
+description: >-
+  The three warnings the compiler prints, why each one matters and how to settle
+  it.
+order: 5
+---
+
+Warnings do not stop the build. There are three.
+
+## Longer than one notification
+
+A value that is notified or indicated can be longer than 20 bytes, which is all a notification carries until the app asks for a bigger MTU. Shorten the value, or make sure your app requests a bigger MTU before it subscribes.
+
+## Nothing limits what the app writes
+
+A number, an array or a struct field that the app writes has no `min` or `max`, so the app can write anything its type holds. Add the limits, and the firmware refuses everything outside them.
+
+## Looks like a standard value
+
+A value of your own, such as a `room_temperature` in °C, looks like a SIG characteristic. If it is the same reading, use `standard: temperature` and any Bluetooth app can read it. See [Standard characteristics](/docs/reference/standard-characteristics).

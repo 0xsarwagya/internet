@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "mdxVersion": 1,
+  "slug": "ontoly",
+  "name": "Ontoly",
+  "packageName": "@0xsarwagya/ontoly-cli",
+  "install": "pnpm add -D @0xsarwagya/ontoly-cli",
+  "description": "Turns JavaScript, TypeScript, Python and Go source into one deterministic Software Graph that agents and tools can query.",
+  "status": "stable",
+  "license": "AGPL-3.0-only",
+  "language": "TypeScript",
+  "runtime": "Node.js",
+  "repository": "https://github.com/0xsarwagya/ontoly",
+  "homepage": "https://ontoly.xyz",
+  "docs": "docs",
+  "hiddenDocs": ["github-labels", "question-corpus"],
+  "navigation": [
+    { "label": "Start here", "pages": ["", "getting-started/installation", "getting-started/build-a-graph", "getting-started/query-the-graph", "getting-started/mcp", "examples", "faq", "troubleshooting"] },
+    { "label": "Concepts", "pages": ["concepts/software-graph", "concepts/compiler-pipeline", "compiler-pipeline-v2", "concepts/plugin-system", "evidence-model", "confidence-model", "semantic-relationships", "typescript-semantic-model", "semantic-generator", "configuration-graph", "in-memory-processing"] },
+    { "label": "Query and analyse", "pages": ["cli", "query-engine", "capabilities", "capability-api", "capability-registry", "semantic-index", "semantic-intelligence", "repository-intelligence", "graph-diffing", "implementation-planning", "enhancers", "guides/read-artifacts"] },
+    { "label": "Agents", "pages": ["mcp", "llm-enhancement", "agent-skills", "skills-overview", "skills-best-practices", "skills-development", "skills-validation"] },
+    { "label": "Languages and frameworks", "pages": ["javascript-support", "python-support", "go-support", "nestjs-support", "openapi-frontend", "framework-matrix", "framework-detection", "framework-registry", "framework-analyzer-api"] },
+    { "label": "Quality", "pages": ["semantic-coverage", "semantic-evaluation-harness", "validation-lab", "benchmark-methodology"] },
+    { "label": "Reference", "pages": ["graph", "reference/cli", "reference/schema", "errors", "compatibility", "compatibility-matrix", "feature-matrix", "version-matrix", "known-limitations", "migration-notes", "migration-semantic-platform", "security", "contributing"] }
+  ]
+}

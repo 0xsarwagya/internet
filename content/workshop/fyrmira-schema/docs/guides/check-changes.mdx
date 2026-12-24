@@ -1,0 +1,53 @@
+---
+title: Check a change before you ship it
+description: >-
+  Compare the shipped schema with the next one and stop a release that breaks
+  devices in the field.
+order: 4
+---
+
+Phones and devices are never updated at the same moment. `check` tells you what happens in between.
+
+```sh
+npx fyrmira-schema check shipped/thermo.yaml schema/thermo.yaml
+```
+
+```text
+breaking: interval now allows 500 to 60000 instead of 100 to 60000, so older apps can write values this firmware refuses
+compatible: mode is new; apps should check the firmware version before using it
+```
+
+It exits with status 1 when any change is breaking.
+
+## What counts as breaking
+
+- A characteristic is removed, or moves to another service.
+- A UUID, a type or a struct layout changes.
+- Enum values or flag bits are removed or reordered.
+- Access is removed, or security becomes stricter.
+- A value apps write gets a narrower range, or a shorter text or array limit.
+- A value apps read gets a longer text or array limit.
+- A series is sampled at a new interval, or a `measurement` changes.
+- Repeated SIG values appear in a new order.
+
+A new characteristic, new enum values at the end of the list and wider ranges are compatible.
+
+## Guard a release in CI
+
+Keep a copy of each schema you ship, and compare against the last one:
+
+```yaml title=".github/workflows/schema.yml"
+- run: npm ci
+- run: npx fyrmira-schema check shipped/thermo.yaml schema/thermo.yaml
+```
+
+After a release, copy `schema/thermo.yaml` to `shipped/`.
+
+## From code
+
+```ts
+import { findSchemaChanges } from "@fyrmira/schema-compiler";
+
+const { changes, problems } = findSchemaChanges(shippedSource, source, "schema/thermo.yaml");
+const breaking = changes.filter((change) => change.isBreaking);
+```

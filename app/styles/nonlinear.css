@@ -1,0 +1,110 @@
+@layer components {
+  .figure-panel {
+    width: min(100% - 2.5rem, 64rem);
+    margin: 0 auto 3.5rem;
+    padding: 1rem clamp(1rem, 4vw, 2.5rem) 1.25rem;
+    border-radius: 0.75rem;
+    overflow: clip;
+  }
+
+  .idea-graph {
+    position: relative;
+    aspect-ratio: 16 / 9;
+  }
+
+  .idea-graph__layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .idea-graph__note {
+    display: flex;
+    min-height: 5.5rem;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .idea-graph__note p {
+    max-width: 40rem;
+    padding-top: 0.5rem;
+  }
+
+  .idea {
+    position: absolute;
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    translate: -50% -50%;
+    place-items: center;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .idea:active {
+    cursor: grabbing;
+  }
+
+  .idea::before {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1.5px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-ink);
+    content: "";
+    transition: scale 200ms ease-out;
+  }
+
+  .idea[data-kind="open"]::before {
+    background: var(--color-paper);
+  }
+
+  .idea[data-kind="core"]::before {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .idea[data-kind="collision"]::before {
+    width: 0.8125rem;
+    height: 0.8125rem;
+  }
+
+  .idea:hover::before,
+  .idea[aria-pressed="true"]::before {
+    scale: 1.5;
+  }
+
+  .idea__label {
+    position: absolute;
+    top: calc(50% + 0.75rem);
+    left: 50%;
+    padding-inline: 0.25rem;
+    background: color-mix(in srgb, var(--color-paper) 72%, transparent);
+    font-size: 0.875rem;
+    line-height: 1.3;
+    pointer-events: none;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 47.99rem) {
+    .idea-graph {
+      aspect-ratio: 4 / 5;
+    }
+
+    .idea-graph__note {
+      flex-direction: column;
+      gap: 0.5rem;
+      min-height: 9rem;
+    }
+
+    .idea:not([data-kind="core"], [aria-pressed="true"]) .idea__label {
+      width: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+}

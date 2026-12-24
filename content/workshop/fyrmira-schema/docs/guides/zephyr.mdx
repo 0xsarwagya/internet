@@ -1,0 +1,113 @@
+---
+title: Use it on Zephyr
+description: >-
+  Add the generated GATT table to a Zephyr app, implement the callbacks and send
+  notifications.
+order: 1
+---
+
+`thermo_zephyr.c` defines every service with `BT_GATT_SERVICE_DEFINE`. Building it in registers them. Turning Bluetooth on and advertising stay in your app.
+
+## Add the file
+
+```cmake title="CMakeLists.txt"
+target_include_directories(app PRIVATE gen)
+target_sources(app PRIVATE src/main.c gen/thermo_zephyr.c)
+```
+
+```text title="prj.conf"
+CONFIG_BT=y
+CONFIG_BT_PERIPHERAL=y
+CONFIG_BT_SMP=y
+CONFIG_BT_DEVICE_NAME="Thermo"
+```
+
+Leave `CONFIG_BT_BAS`, `CONFIG_BT_DIS`, `CONFIG_BT_HRS`, `CONFIG_BT_IAS` and `CONFIG_BT_TPS` off. The generated file serves those services itself.
+
+## Implement the callbacks
+
+The header declares one `_on_` callback for each value the app can write. Yours is called only after the length and the limits have been checked.
+
+```c title="src/main.c"
+#include "thermo.h"
+
+static uint16_t interval_ms = 1000;
+
+void thermo_on_interval_write(uint16_t ms)
+{
+	interval_ms = ms;
+}
+```
+
+## Turn Bluetooth on
+
+Phones find the device by what it advertises. This sends its name. Zephyr stops advertising once a phone connects, so it starts again after every disconnect:
+
+```c title="src/main.c"
+#include <zephyr/bluetooth/bluetooth.h>
+#include <zephyr/bluetooth/conn.h>
+#include <zephyr/kernel.h>
+
+static const struct bt_data advertising_data[] = {
+	BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
+	BT_DATA(BT_DATA_NAME_COMPLETE, CONFIG_BT_DEVICE_NAME, sizeof(CONFIG_BT_DEVICE_NAME) - 1),
+};
+
+static void advertise(struct k_work *work)
+{
+	bt_le_adv_start(BT_LE_ADV_CONN_FAST_1, advertising_data, ARRAY_SIZE(advertising_data), NULL, 0);
+}
+
+static K_WORK_DEFINE(advertise_work, advertise);
+
+/* Bluetooth calls are unsafe in this callback, so the work queue makes them. */
+static void handle_recycled(void)
+{
+	k_work_submit(&advertise_work);
+}
+
+BT_CONN_CB_DEFINE(connection_callbacks) = {
+	.recycled = handle_recycled,
+};
+
+int main(void)
+{
+	int error = bt_enable(NULL);
+	if (error != 0) {
+		return error;
+	}
+	k_work_submit(&advertise_work);
+	return 0;
+}
+```
+
+## Send values
+
+```c
+thermo_interval_set(interval_ms);      /* what a phone reads */
+thermo_battery_notify(87);             /* percent */
+thermo_temperature_notify(2150);       /* centi-Celsius: 21.5 °C */
+```
+
+Each returns 0 or a negative errno. `_notify` and `_indicate` return `-ENOTCONN` when no app is subscribed, which is normal. `_indicate` returns `-EBUSY` while the last indication waits for its confirmation.
+
+An Environmental Sensing value, such as temperature, is not sent again when it has not changed. `_notify` then returns 0 without notifying, because the characteristic’s trigger setting promises exactly that.
+
+## Build the full example
+
+The repository has a weather station with every kind of value.
+
+```sh
+git clone https://github.com/0xsarwagya/fyrmira-schema.git
+cd fyrmira-schema && npm ci
+node src/cli.ts examples/station.yaml --out examples/generated
+west build -b nrf52840dk/nrf52840 examples/zephyr
+```
+
+The last command runs inside a Zephyr workspace. For the nRF5340, add `--sysbuild` so the network core gets its Bluetooth controller:
+
+```sh
+west build --sysbuild -b nrf5340dk/nrf5340/cpuapp examples/zephyr
+```
+
+Running the source with `node src/cli.ts` needs Node 24.

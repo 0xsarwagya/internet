@@ -1,0 +1,29 @@
+---
+title: Research
+heading: Research
+description: Protocol specifications, published test vectors and research positions by Sarwagya Singh in applied cryptography, provenance and security.
+updated: 2026-12-24
+---
+
+I’m an engineer who reads specifications, not an academic with a publication list. This page holds the work that can be checked by someone who doesn’t trust me.
+
+## Verifiable clinical AI
+
+[clinical-receipt](/open-source/clinical-receipt) asks a narrow question: can a hospital prove, years later, how a model’s output came to exist? The answer is a [written specification](https://github.com/0xsarwagya/clinical-receipt/tree/main/spec/1.0) with byte-pinned test vectors, so another implementation in any language can disagree with mine.
+
+A receipt proves that the committed record has not changed. It does not prove that the record was true. That limit is part of the specification.
+
+[Same State](https://same-state.sarwagya.wtf) shows the idea on synthetic patients, and [The verifier must outlive the product](/writing/the-verifier-must-outlive-the-product) is the long version of the argument.
+
+## Identity without accounts
+
+[Ghost](/open-source/ghost) keeps a non-extractable key in the browser and proves possession of it. Its [protocol reference](/open-source/ghost/docs/reference/protocol) publishes the canonical bytes.
+
+One finding from testing it across engines: WebKit adds noise to Ed25519 signatures as side-channel hardening. Two valid signatures over the same bytes can differ, so never compare, deduplicate or index by signature.
+
+## Positions
+
+- Cybersecurity Research Assistant, Fraunhofer-Gesellschaft, March to August 2025.
+- Research Assistant in nondestructive testing, Fraunhofer IZFP, April 2023 to March 2024.
+
+The research-adjacent trail is on [ResearchGate](https://www.researchgate.net/profile/Sarwagya-Singh).

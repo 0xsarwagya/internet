@@ -6,23 +6,31 @@
  *
  * Usage:
  *   node scripts/oss-sync.mjs <path-to-project-repo>
- *     [--repo owner/name] [--commit sha] [--out apps/oss/content/projects]
+ *     [--repo owner/name] [--commit sha] [--out content/workshop] [--site folder]
+ *
+ * --site names the folder with manifest.json and landing.mdx, for a repository that has none.
+ * Pages in its docs folder are added to the repository's own.
  *
  * The script validates before it copies, and only ever touches the snapshot
  * directory belonging to the project's own slug.
  */
 
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
 
+import { assertMdx, listDocFiles, normaliseDoc } from "./normalise-docs.mjs";
+
 const SUPPORTED_SCHEMA = 1;
 const SUPPORTED_MDX = 1;
+const DEFAULT_OUT = "content/workshop";
+const RETIRED_OUT = "apps/oss/content/projects";
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
-/** The semantic MDX vocabulary implemented by @0xsarwagya/ui (mdxVersion 1). */
+/** The semantic MDX vocabulary implemented in components/mdx (mdxVersion 1). */
 const SEMANTIC_VOCABULARY = new Set([
   "ProjectHero",
   "DemoVideo",
@@ -51,17 +59,21 @@ function fail(message) {
 }
 
 function parseArgs(argv) {
-  const args = { out: "apps/oss/content/projects" };
+  const args = { out: DEFAULT_OUT };
   const positional = [];
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--repo") args.repo = argv[++i];
     else if (arg === "--commit") args.commit = argv[++i];
     else if (arg === "--out") args.out = argv[++i];
+    else if (arg === "--site") args.site = argv[++i];
     else positional.push(arg);
   }
   if (positional.length !== 1) {
     fail("Expected exactly one argument: the path to the project repository.");
+  }
+  if (path.resolve(args.out).endsWith(RETIRED_OUT)) {
+    fail(`${RETIRED_OUT} is gone. Publish to ${DEFAULT_OUT} instead.`);
   }
   args.projectPath = path.resolve(positional[0]);
   return args;
@@ -90,16 +102,15 @@ function validateMdx(filePath, { requireTitle }) {
     }
     if (!IMPLEMENTED_VOCABULARY.has(name)) {
       fail(
-        `Semantic component <${name} /> is in the vocabulary but not yet implemented by the renderer.\n\nFile:\n  ${filePath}\n\nImplement it in packages/ui/src/mdx before publishing content that uses it.`,
+        `Semantic component <${name} /> is in the vocabulary but not yet implemented by the renderer.\n\nFile:\n  ${filePath}\n\nImplement it in components/mdx before publishing content that uses it.`,
       );
     }
   }
-  // Project-relative asset references must exist.
-  for (const match of withoutCode.matchAll(/["(](\.\/assets\/[^")\s]+)[")]/g)) {
-    const assetRelative = match[1].replace(/^\.\//, "");
-    return assetRelative; // collected by caller
+  try {
+    assertMdx(source);
+  } catch (error) {
+    fail(`${filePath} is not valid MDX: ${error.message}`);
   }
-  return null;
 }
 
 /** Stable digest of every snapshot file except .provenance.json. */
@@ -122,11 +133,35 @@ function snapshotDigest(dir) {
   return hash.digest("hex");
 }
 
+/** Every page of a project by its file name, the repository's own first and then those written here. */
+function collectDocs({ manifest, projectPath, sitePath }) {
+  const folders = [
+    manifest.docs && { directory: path.join(projectPath, manifest.docs), docsPath: manifest.docs },
+    sitePath && { directory: path.join(sitePath, "docs"), isWrittenHere: true, docsPath: "docs" },
+  ].filter((folder) => folder && existsSync(folder.directory));
+  const hiddenPages = new Set(manifest.hiddenDocs ?? []);
+  const listed = folders.map((folder) => ({
+    folder,
+    files: listDocFiles(folder.directory).filter((file) => !hiddenPages.has(file.replace(/\.mdx?$/, ""))),
+  }));
+  const pages = new Set(listed.flatMap(({ files }) => files.map((file) => file.replace(/\.mdx?$/, ""))));
+  const { repository } = manifest;
+  return new Map(
+    listed.flatMap(({ folder, files }) =>
+      files.map((file) => [
+        file.replace(/\.mdx?$/, ".mdx"),
+        normaliseDoc(folder.directory, file, { ...folder, pages, repository }),
+      ]),
+    ),
+  );
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const { projectPath } = args;
 
-  const manifestPath = path.join(projectPath, "site", "manifest.json");
+  const sitePath = args.site ? path.resolve(args.site) : null;
+  const manifestPath = path.join(sitePath ?? path.join(projectPath, "site"), "manifest.json");
   if (!existsSync(manifestPath)) {
     fail(`Missing manifest: ${manifestPath}`);
   }
@@ -137,7 +172,7 @@ function main() {
   if (manifest.mdxVersion !== SUPPORTED_MDX) {
     fail(`Unsupported mdxVersion: ${manifest.mdxVersion}`);
   }
-  for (const field of ["slug", "name", "description", "status", "landing", "docs"]) {
+  for (const field of ["slug", "name", "description", "status", ...(sitePath ? [] : ["landing", "docs"])]) {
     if (typeof manifest[field] !== "string" || manifest[field].length === 0) {
       fail(`Manifest field "${field}" is required.`);
     }
@@ -146,13 +181,10 @@ function main() {
     fail(`Manifest slug "${manifest.slug}" must match ${SLUG_PATTERN}.`);
   }
 
-  const landingPath = path.join(projectPath, manifest.landing);
-  const docsPath = path.join(projectPath, manifest.docs);
+  const landingPath = sitePath ? path.join(sitePath, "landing.mdx") : path.join(projectPath, manifest.landing);
   const assetsPath = manifest.assets ? path.join(projectPath, manifest.assets) : null;
   const demoPath = manifest.demo ? path.join(projectPath, manifest.demo) : null;
-  for (const [label, p] of [["landing", landingPath], ["docs", docsPath]]) {
-    if (!existsSync(p)) fail(`Declared ${label} path does not exist: ${p}`);
-  }
+  if (!existsSync(landingPath)) fail(`Declared landing path does not exist: ${landingPath}`);
   if (assetsPath && !existsSync(assetsPath)) fail(`Declared assets path does not exist: ${assetsPath}`);
   if (demoPath && !existsSync(path.join(demoPath, "index.tsx"))) {
     fail(`Declared demo is missing its entry point: ${path.join(demoPath, "index.tsx")}`);
@@ -168,27 +200,18 @@ function main() {
     }
   };
   collect(landingPath, true);
-  const docFiles = [];
-  const walkDocs = (dir) => {
-    for (const entry of readdirSync(dir)) {
-      const full = path.join(dir, entry);
-      if (statSync(full).isDirectory()) walkDocs(full);
-      else if (entry.endsWith(".mdx")) docFiles.push(full);
-    }
-  };
-  walkDocs(docsPath);
-  if (docFiles.length === 0) fail(`No documentation pages found in ${docsPath}`);
-  for (const file of docFiles) collect(file, true);
-  if (!existsSync(path.join(docsPath, "index.mdx"))) {
-    fail(`Documentation must include an index.mdx entrance: ${docsPath}`);
-  }
-  for (const asset of referencedAssets) {
-    if (!assetsPath || !existsSync(path.join(assetsPath, asset))) {
-      fail(`Referenced asset does not exist: ./assets/${asset}`);
-    }
-  }
+  const docs = collectDocs({ manifest, projectPath, sitePath });
+  if (!docs.has("index.mdx")) fail(`Documentation must include an index entrance: ${manifest.slug}`);
 
-  // Build the snapshot — scoped strictly to this project's own slug.
+  const packageJsonPath = path.join(projectPath, "package.json");
+  const version =
+    manifest.version ??
+    (existsSync(packageJsonPath) ? JSON.parse(readFileSync(packageJsonPath, "utf8")).version : undefined);
+
+  // Build it aside, so a page that fails leaves the published snapshot alone.
+  const stagingDir = mkdtempSync(path.join(tmpdir(), "oss-snapshot-"));
+  process.on("exit", () => rmSync(stagingDir, { recursive: true, force: true }));
+
   const outRoot = path.resolve(args.out);
   const snapshotDir = path.join(outRoot, manifest.slug);
   const previousDigest = existsSync(snapshotDir) ? snapshotDigest(snapshotDir) : null;
@@ -200,17 +223,27 @@ function main() {
   } catch {
     previousProvenance = null;
   }
-  rmSync(snapshotDir, { recursive: true, force: true });
-  mkdirSync(snapshotDir, { recursive: true });
-
   writeFileSync(
-    path.join(snapshotDir, "manifest.json"),
+    path.join(stagingDir, "manifest.json"),
     JSON.stringify(manifest, null, 2) + "\n",
   );
-  cpSync(landingPath, path.join(snapshotDir, "landing.mdx"));
-  cpSync(docsPath, path.join(snapshotDir, "docs"), { recursive: true });
-  if (assetsPath) cpSync(assetsPath, path.join(snapshotDir, "assets"), { recursive: true });
-  if (demoPath) cpSync(demoPath, path.join(snapshotDir, "demo"), { recursive: true });
+  cpSync(landingPath, path.join(stagingDir, "landing.mdx"));
+  for (const [file, contents] of docs) {
+    const target = path.join(stagingDir, "docs", file);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(target, contents);
+    collect(target, true);
+  }
+  for (const asset of referencedAssets) {
+    if (!assetsPath || !existsSync(path.join(assetsPath, asset))) {
+      fail(`Referenced asset does not exist: ./assets/${asset}`);
+    }
+  }
+  if (assetsPath) cpSync(assetsPath, path.join(stagingDir, "assets"), { recursive: true });
+  if (demoPath) cpSync(demoPath, path.join(stagingDir, "demo"), { recursive: true });
+
+  rmSync(snapshotDir, { recursive: true, force: true });
+  cpSync(stagingDir, snapshotDir, { recursive: true });
 
   let sourceCommit = args.commit;
   if (!sourceCommit) {
@@ -220,11 +253,6 @@ function main() {
       sourceCommit = "unknown";
     }
   }
-  const packageJsonPath = path.join(projectPath, "package.json");
-  const version = existsSync(packageJsonPath)
-    ? JSON.parse(readFileSync(packageJsonPath, "utf8")).version
-    : undefined;
-
   const provenance = {
     sourceRepository: args.repo ?? "local",
     sourceCommit,
@@ -254,7 +282,7 @@ function main() {
 
   console.log(`Synchronized ${manifest.slug} → ${snapshotDir}`);
   console.log(`  source: ${args.repo ?? "local"}@${sourceCommit.slice(0, 7)}`);
-  console.log(`  docs:   ${docFiles.length} pages`);
+  console.log(`  docs:   ${docs.size} pages`);
   console.log(`  assets: ${referencedAssets.size} referenced, all present`);
 }
 

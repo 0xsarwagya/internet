@@ -2,39 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "web",
+      "name": "site",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "web", "exec", "next", "dev"],
-      "port": 3000,
-      "autoPort": true
-    },
-    {
-      "name": "oss",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "oss", "exec", "next", "dev"],
-      "port": 3003,
-      "autoPort": true
-    },
-    {
-      "name": "me",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "me", "exec", "next", "dev"],
-      "port": 3004,
-      "autoPort": true
-    },
-    {
-      "name": "local",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--dir", "/Users/shrey/Desktop/personal/local", "dev"],
-      "port": 5173,
-      "autoPort": true
-    },
-    {
-      "name": "same-state",
-      "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--dir", "/Users/shrey/Desktop/personal/same-state", "dev"],
-      "port": 3005,
-      "autoPort": true
+      "runtimeArgs": [
+        "dev"
+      ],
+      "port": 6969
     }
   ]
 }

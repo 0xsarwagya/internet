@@ -22,14 +22,14 @@ jobs:
           node-version: 24
           cache: pnpm
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm check-types
 
-      - name: Lint
-        run: pnpm lint
-
-      - name: Typecheck
-        run: pnpm check-types
-
-      - name: Build
-        run: pnpm build
+      - name: Smoke test every page
+        run: |
+          pnpm start &
+          curl --retry 20 --retry-connrefused --retry-delay 1 -sSo /dev/null http://localhost:6969/robots.txt
+          pnpm smoke

@@ -1,0 +1,34 @@
+---
+title: Command line and API
+description: The three fyrmira-schema commands, their exit codes, and the two functions behind them.
+order: 4
+---
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `fyrmira-schema <schema.yaml> [--out <folder>]` | Writes the five files. The folder defaults to `gen`. |
+| `fyrmira-schema check <shipped.yaml> <schema.yaml>` | Lists what changed since the shipped schema |
+| `fyrmira-schema json-schema` | Prints the JSON Schema for editors |
+| `fyrmira-schema --help` | Prints the usage |
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | Done. Warnings may have been printed. |
+| `1` | The schema has a problem, a file could not be read, or `check` found a breaking change |
+| `2` | The command was used wrongly |
+
+## From code
+
+```ts
+import { compileSchema, findSchemaChanges } from "@fyrmira/schema-compiler";
+
+const { deviceName, files, problems, warnings } = compileSchema(source, "schema/thermo.yaml");
+```
+
+`compileSchema` never touches the disk. Each file has a `path`, a `language` and its `contents`. When there are `problems`, `files` is empty.
+
+`findSchemaChanges(shippedSource, currentSource, schemaPath)` returns `changes`, each with a `key`, a `message` and `isBreaking`, and `problems` when either schema does not parse.

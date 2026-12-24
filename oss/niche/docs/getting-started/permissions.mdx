@@ -1,0 +1,26 @@
+---
+title: Permissions
+description: What macOS asks for when you use Niche, which module needs it, and what works without it.
+order: 2
+---
+
+Niche asks only when a module needs something.
+
+| Permission | Needed for | Without it |
+| --- | --- | --- |
+| Accessibility | Replacing the system’s volume and brightness overlay | The system overlay stays |
+| Location | Weather where you are | No weather |
+
+## Turn on volume and brightness
+
+1. Click the Niche icon in the menu bar.
+2. Choose **Enable Volume/Brightness HUD…**.
+3. Allow Niche under **System Settings**, **Privacy & Security**, **Accessibility**.
+
+## Turn on weather
+
+Choose **Enable Weather** from the menu bar and allow location. Niche finds your location once, then refreshes the weather every 15 minutes.
+
+## What leaves your Mac
+
+Weather requests carry your coordinates to the weather provider: [Open-Meteo](https://open-meteo.com), or the one you configured. There is no telemetry and no account. See [Privacy and security](/docs/concepts/privacy-and-security).

@@ -1,0 +1,34 @@
+---
+title: Architecture
+description: >-
+  How Niche keeps the parts of macOS that change behind small, replaceable
+  adapters.
+order: 1
+---
+
+Apple changes private frameworks without warning, and a notch app depends on several of them. Niche is built so that one change breaks one file.
+
+The domain types import nothing but Foundation. Everything that touches macOS or a vendor sits behind a protocol.
+
+| Protocol             | What it provides                   | Adapter                                                              |
+| -------------------- | ---------------------------------- | -------------------------------------------------------------------- |
+| `NowPlayingSource`   | What is playing                    | [mediaremote-adapter](https://github.com/ungive/mediaremote-adapter) |
+| `MediaController`    | Play, pause, skip and seek         | The same adapter                                                     |
+| `ArtworkSource`      | The current artwork                | The same adapter                                                     |
+| `WeatherProvider`    | One weather reading for a location | Open-Meteo, or a provider you describe                               |
+| `SystemLevelsSource` | Volume and brightness changes      | System interfaces                                                    |
+
+## The surface
+
+The notch is a borderless panel that never becomes the active window. A question in the notch does not take the keyboard from the app you are typing in; you click it to answer.
+
+The interface is SwiftUI, hosted in an AppKit `NSPanel`. The code is Swift 6 with strict concurrency.
+
+## The repository
+
+| Path         | What it is  |
+| ------------ | ----------- |
+| `apps/macos` | The app     |
+| `apps/web`   | The website |
+
+They share no code.
