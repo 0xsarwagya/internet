@@ -53,7 +53,7 @@ export function Desk({ items }: { items: readonly DeskItem[] }) {
   const release = () => setIsTouched(false);
 
   return (
-    <section className="desk" aria-label="Things on my desk">
+    <section className="desk" data-held={isPaused || undefined} aria-label="Things on my desk">
       <div className="desk__surface">
         <Thread items={items} activeIndex={activeIndex} />
         <ul ref={desk} className="desk__items">

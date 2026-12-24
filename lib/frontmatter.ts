@@ -21,7 +21,7 @@ export function readContentFiles(relativeDirectory: string): ContentFile[] {
     .filter((filename) => filename.endsWith(".mdx"))
     .map((filename) => {
       const filepath = path.join(directory, filename);
-      const { data, content, matter: rawFields } = matter(readFileSync(filepath, "utf8"));
+      const { data, content, matter: rawFields } = matter(readFileSync(filepath, "utf8"), {});
       return {
         slug: path.basename(filename, ".mdx"),
         filepath,
@@ -66,7 +66,9 @@ export function optionalTextList(file: ContentFile, field: string): string[] {
 
 export function requireUrl(file: ContentFile, field: string): string {
   const text = requireText(file, field);
-  if (!text.startsWith("/") && !URL.canParse(text)) {
+  const isSitePath = /^\/(?!\/)/.test(text);
+  const isWebAddress = /^https?:$/.test(URL.parse(text)?.protocol ?? "");
+  if (!isSitePath && !isWebAddress) {
     throw invalidField(file, field, "a site path or an absolute URL");
   }
   return text;

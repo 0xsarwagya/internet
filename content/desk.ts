@@ -27,3 +27,16 @@ export const FOOTBALL = {
   claim: "Sixteen years a supporter",
   note: "One slightly older man",
 };
+
+/** The things on the desk, in the order the thread visits them. */
+export const DESK_THINGS = [
+  { id: "board", href: "/about", label: "Where I have lived: Muzaffarpur, Mariaspring, Saarbrücken and now Ludwigsburg" },
+  { id: "cassette", href: "/about", label: "On rotation: Peter Cat Recording Co., for late trains" },
+  { id: "draft", href: "/writing", label: "Writing: some days a paragraph, some days a system, mostly another draft" },
+  { id: "slate", href: "https://www.imdb.com/name/nm16137305", label: "Film: additional crew on Panchayat and Bhakshak, on IMDb" },
+  { id: "ticket", href: "/writing/the-future-of-german-football-arrived", label: "Football: sixteen years supporting Germany" },
+  { id: "book", href: "/about", label: "Reading: The Beginning of Infinity by David Deutsch" },
+  { id: "parcel", href: "/open-source", label: "Open source, shipped to the internet" },
+] as const;
+
+export type DeskThingId = (typeof DESK_THINGS)[number]["id"];

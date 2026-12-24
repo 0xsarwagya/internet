@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs";
 
 import matter from "gray-matter";
 
+import { DESK_THINGS } from "../content/desk";
+import { FRAGMENTS } from "../content/fragments";
+import { PHOTOGRAPHS } from "../content/photography";
 import { ROLES, STUDIES } from "@/content/experience";
 
 import { getArchive, type Entry } from "./archive";
@@ -11,10 +14,10 @@ import { toPlainMarkdown } from "./markdown";
 import { connectedIdeas, IDEAS } from "./nonlinear";
 import { getEverythingMade, type Made } from "./made";
 import { getAllPages, HOME_SLUG } from "./pages";
-import { getAllProjects } from "./projects";
+import { getAllProjects, getProjectsOnShelf, type Project } from "./projects";
 import { absoluteUrl } from "./seo/canonical";
 import { NAVIGATION, FOOTER_NAVIGATION, SITE } from "./site";
-import { docHref, getDocs, getLandingFrontmatter, getWorkshopProjects } from "./workshop";
+import { docHref, docPageTitle, getDocs, getLandingFrontmatter, getWorkshopProjects } from "./workshop";
 
 export type DocumentKind = "page" | "essay" | "take" | "note" | "project" | "documentation" | "experiment";
 
@@ -50,6 +53,32 @@ const entryList = (kinds: readonly Entry["kind"][]) =>
     .map(entryLine)
     .join("\n");
 
+const LATEST_COUNT = 6;
+
+const underHeading = (heading: string, lines: readonly string[]) => [`## ${heading}`, lines.join("\n")].join("\n\n");
+
+const latestList = () => underHeading("Latest", getArchive().slice(0, LATEST_COUNT).map(entryLine));
+
+const deskList = () =>
+  underHeading("Things on my desk", DESK_THINGS.map(({ label, href }) => `- ${linkTo(label, href)}`));
+
+const fragmentList = () => underHeading("Fragments", FRAGMENTS.map(({ lines }) => `- ${lines.join(" ")}`));
+
+const photographList = () =>
+  underHeading("Photographs", PHOTOGRAPHS.map(({ subject, place }) => `- ${subject}. ${place}`));
+
+function projectLine({ title, url, summary, status, license, packageName, repository }: Project): string {
+  const facts = [
+    status,
+    license,
+    packageName && `npm: ${packageName}`,
+    repository && linkTo("source", repository),
+  ].filter(Boolean);
+  return `- ${linkTo(title, url)}: ${summary} (${facts.join(", ")})`;
+}
+
+const projectLines = (shelf: Project["shelf"]) => getProjectsOnShelf(shelf).map(projectLine).join("\n");
+
 const sectionList = () =>
   [...NAVIGATION, ...FOOTER_NAVIGATION]
     .map(({ label, path }) => `- ${linkTo(label, path)}`)
@@ -83,10 +112,12 @@ function whereaboutsList(): string {
 
 /** What a page's template adds below its text. */
 const PAGE_LISTINGS: Record<string, () => string> = {
-  [HOME_SLUG]: () => `${whereaboutsList()}\n\n${madeList()}\n\n${careerText()}\n\n${sectionList()}`,
+  [HOME_SLUG]: () => 
+    [whereaboutsList(), deskList(), madeList(), careerText(), latestList(), fragmentList(), sectionList()].join("\n\n"),
+  about: photographList,
   work: experienceList,
-  "open-source": () => entryList(["open-source"]),
-  experiments: () => entryList(["experiment"]),
+  "open-source": () => projectLines("open-source"),
+  experiments: () => projectLines("experiment"),
   writing: () => entryList(["essay", "take", "note"]),
   archive: () => entryList(["essay", "take", "note", "open-source", "experiment"]),
 };
@@ -130,10 +161,11 @@ function articleDocuments(): SiteDocument[] {
   }));
 }
 
-const readBody = (filepath: string) => matter(readFileSync(filepath, "utf8")).content;
+const readBody = (filepath: string) => matter(readFileSync(filepath, "utf8"), {}).content;
 
 function workshopDocuments(): SiteDocument[] {
-  return getWorkshopProjects().flatMap(({ slug, name, hasDemo }) => {
+  return getWorkshopProjects().flatMap((project) => {
+    const { slug, name, hasDemo } = project;
     const { title, description } = getLandingFrontmatter(slug);
     const landingFile = `content/workshop/${slug}/landing.mdx`;
     const landing: SiteDocument = {
@@ -159,7 +191,7 @@ function workshopDocuments(): SiteDocument[] {
     const docs = getDocs(slug).map((doc): SiteDocument => ({
       kind: "documentation",
       path: docHref(slug, doc),
-      title: `${doc.title}, ${name} documentation`,
+      title: docPageTitle(project, doc),
       description: doc.description || description,
       toMarkdown: () =>
         composeMarkdown(

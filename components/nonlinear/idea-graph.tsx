@@ -106,6 +106,9 @@ function IdeaHandle({
 function SelectedNote({ idea, onClear }: { idea?: Idea; onClear: () => void }) {
   return (
     <div className="idea-graph__note">
+      <noscript>
+        <style>{".idea-graph__note > :not(noscript) { display: none }"}</style>
+      </noscript>
       <p aria-live="polite">
         {idea ? (
           <>

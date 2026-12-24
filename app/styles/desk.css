@@ -248,6 +248,10 @@
     animation: desk-reel 2.4s linear infinite;
   }
 
+  .desk[data-held] .cassette__reel {
+    animation-play-state: paused;
+  }
+
   @keyframes desk-reel {
     to { transform: rotate(1turn); }
   }

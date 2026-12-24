@@ -42,6 +42,7 @@ export function useStrands(ideas: readonly Idea[], selectedId: number | null) {
       stopWatching = playWhileVisible(canvas, renderer);
       setIsDrawing(true);
       void renderer.lost.then(() => {
+        stopWatching();
         if (!isUnmounted) setIsDrawing(false);
       });
     };
