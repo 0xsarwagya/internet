@@ -16,7 +16,7 @@ function playWhileVisible(canvas: HTMLCanvasElement, renderer: StrandRenderer) {
 }
 
 /** Reports whether the GPU is drawing, so the caller can keep its SVG when it is not. */
-export function useStrands(ideas: readonly Idea[], selectedId: number | null) {
+export function useStrands(ideas: readonly Idea[], selectedId: string | null) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<StrandRenderer | null>(null);
   const sceneRef = useRef({ ideas, selectedId });

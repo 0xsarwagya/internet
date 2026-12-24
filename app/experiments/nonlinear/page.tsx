@@ -2,7 +2,7 @@ import { IdeaGraph } from "@/components/nonlinear/idea-graph";
 import { Masthead } from "@/components/ui/masthead";
 import { Section } from "@/components/ui/section";
 import Essay from "@/content/experiments/nonlinear.mdx";
-import { connectedIdeas, IDEAS } from "@/lib/nonlinear";
+import { describeBridges, IDEAS } from "@/lib/nonlinear";
 import { getAllProjects } from "@/lib/projects";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/seo/json-ld";
 import { createPageMetadata } from "@/lib/seo/metadata";
@@ -21,17 +21,11 @@ export const metadata = createPageMetadata(SITE, {
 function IdeaIndex() {
   return (
     <ul className="entry-list">
-      {IDEAS.map(({ id, label, note }) => (
+      {IDEAS.map(({ id, title, note }) => (
         <li key={id} className="entry">
-          <h3 className="entry__title">{label}</h3>
+          <h3 className="entry__title">{title}</h3>
           <p className="entry__summary">{note}</p>
-          <p className="entry__summary">
-            Connects to{" "}
-            {connectedIdeas(id)
-              .map((idea) => idea.label)
-              .join(", ")}
-            .
-          </p>
+          <p className="entry__summary">{describeBridges(id)}</p>
         </li>
       ))}
     </ul>
@@ -55,7 +49,7 @@ export default function NonlinearPage() {
         <article className="prose">
           <Essay />
         </article>
-        <Section heading="Every idea, in words">
+        <Section heading="Every interest, in words">
           <IdeaIndex />
         </Section>
       </div>

@@ -9,7 +9,6 @@ struct Connection {
   curl: f32,
   emphasis: f32,
   phase: f32,
-  looseness: f32,
 }
 
 struct Ribbon {
@@ -81,8 +80,6 @@ fn fs_main(ribbon: Ribbon) -> @location(0) vec4f {
   let edge = 1.0 - smoothstep(0.25, 1.0, abs(ribbon.across));
   let travel = fract(ribbon.along - view.time * 0.09 + connection.phase + ribbon.strand * 0.13);
   let signal = smoothstep(0.86, 1.0, travel);
-  let broken = step(0.5, fract(ribbon.along * 24.0));
-  let line = mix(1.0, broken, connection.looseness);
 
   let resting = 0.2 + signal * 0.55;
   let chosen = 0.62 + signal * 0.38;
@@ -92,5 +89,5 @@ fn fs_main(ribbon: Ribbon) -> @location(0) vec4f {
     mix(resting, chosen, connection.emphasis),
     connection.emphasis >= 0.0,
   );
-  return vec4f(1.0) * (edge * line * bright);
+  return vec4f(1.0) * (edge * bright);
 }

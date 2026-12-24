@@ -10,7 +10,7 @@ const FLOATS_PER_CONNECTION = 8;
 const EMPHASIS_EASING = 0.12;
 const INK = [17 / 255, 17 / 255, 17 / 255, 1] as const;
 
-type Scene = { ideas: readonly Idea[]; selectedId: number | null };
+type Scene = { ideas: readonly Idea[]; selectedId: string | null };
 
 export type StrandRenderer = {
   show: (scene: Scene) => void;
@@ -20,7 +20,7 @@ export type StrandRenderer = {
 };
 
 /** 1 pulls a connection tight, -1 fades it, 0 leaves it at rest. */
-function targetEmphasis(index: number, selectedId: number | null): number {
+function targetEmphasis(index: number, selectedId: string | null): number {
   const connection = CONNECTIONS[index];
   if (selectedId === null || !connection) return 0;
   return isConnectedTo(connection, selectedId) ? 1 : -1;
@@ -28,7 +28,7 @@ function targetEmphasis(index: number, selectedId: number | null): number {
 
 function writeConnections(floats: Float32Array, { ideas, selectedId }: Scene, easing: number) {
   const ideaById = new Map(ideas.map((idea) => [idea.id, idea]));
-  CONNECTIONS.forEach(({ from, to, curl, isLoose }, index) => {
+  CONNECTIONS.forEach(({ from, to, curl }, index) => {
     const start = ideaById.get(from);
     const end = ideaById.get(to);
     if (!start || !end) return;
@@ -36,7 +36,7 @@ function writeConnections(floats: Float32Array, { ideas, selectedId }: Scene, ea
     const emphasis = floats[offset + 5] ?? 0;
     const eased = emphasis + (targetEmphasis(index, selectedId) - emphasis) * easing;
     const phase = (index * 0.618) % 1;
-    floats.set([start.x, start.y, end.x, end.y, curl, eased, phase, isLoose ? 1 : 0], offset);
+    floats.set([start.x, start.y, end.x, end.y, curl, eased, phase], offset);
   });
 }
 

@@ -13,7 +13,7 @@ import { getArchive, type Entry } from "./archive";
 import { getNotes, getWriting } from "./articles";
 import { getDoorways } from "./doorways";
 import { toPlainMarkdown } from "./markdown";
-import { connectedIdeas, IDEAS } from "./nonlinear";
+import { describeBridges, IDEAS } from "./nonlinear";
 import { getEverythingMade, type Made } from "./made";
 import { getAllPages, HOME_SLUG } from "./pages";
 import { getAllProjects, getProjectsOnShelf, type Project } from "./projects";
@@ -96,11 +96,8 @@ const experienceList = () =>
 
 const ideaList = () =>
   [
-    "## Every idea, in words\n",
-    ...IDEAS.map(({ id, label, note }) => {
-      const neighbours = connectedIdeas(id).map((idea) => idea.label);
-      return `- **${label}**: ${note} Connects to ${neighbours.join(", ")}.`;
-    }),
+    "## Every interest, in words\n",
+    ...IDEAS.map(({ id, title, note }) => `- **${title}**: ${note} ${describeBridges(id)}`),
   ].join("\n");
 
 const whereaboutsLine = () => `${CURRENT_PLACE.city}, ${CURRENT_PLACE.country.name}`;

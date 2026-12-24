@@ -3,7 +3,9 @@
 import { useRef, useState } from "react";
 
 import {
+  bridgesFrom,
   CONNECTIONS,
+  connectionMiddle,
   connectionPath,
   IDEAS,
   isConnectedTo,
@@ -23,10 +25,12 @@ const ARROW_MOVES: Record<string, Position> = {
   ArrowDown: { x: 0, y: KEYBOARD_STEP },
 };
 
+const placeAt = ({ x, y }: Position) => ({ left: `${x * 100}%`, top: `${y * 100}%` });
+
 const keepInside = (coordinate: number) =>
   Math.min(1 - EDGE_MARGIN, Math.max(EDGE_MARGIN, coordinate));
 
-function StaticConnections({ ideas, selectedId }: { ideas: readonly Idea[]; selectedId: number | null }) {
+function StaticConnections({ ideas, selectedId }: { ideas: readonly Idea[]; selectedId: string | null }) {
   const ideaById = new Map(ideas.map((idea) => [idea.id, idea]));
   return (
     <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="idea-graph__layer" aria-hidden>
@@ -42,7 +46,6 @@ function StaticConnections({ ideas, selectedId }: { ideas: readonly Idea[]; sele
             fill="none"
             stroke="currentColor"
             strokeOpacity={isFaded ? 0.12 : 0.5}
-            strokeDasharray={connection.isLoose ? "5 5" : undefined}
             vectorEffect="non-scaling-stroke"
           />
         );
@@ -85,9 +88,8 @@ function IdeaHandle({
     <button
       type="button"
       className="idea"
-      data-kind={idea.kind}
       aria-pressed={isSelected}
-      style={{ left: `${idea.x * 100}%`, top: `${idea.y * 100}%` }}
+      style={{ ...placeAt(idea), "--links": bridgesFrom(idea.id).length } as React.CSSProperties}
       onClick={onSelect}
       onKeyDown={handleKeyDown}
       onPointerDown={(event) => {
@@ -103,34 +105,60 @@ function IdeaHandle({
   );
 }
 
-function SelectedNote({ idea, onClear }: { idea?: Idea; onClear: () => void }) {
-  return (
-    <div className="idea-graph__note">
-      <noscript>
-        <style>{".idea-graph__note > :not(noscript) { display: none }"}</style>
-      </noscript>
-      <p aria-live="polite">
-        {idea ? (
-          <>
-            <strong className="font-display font-medium">{idea.label}.</strong> {idea.note}
-          </>
-        ) : (
-          "Choose an idea to see what it touches. Drag one, or move it with the arrow keys."
-        )}
+function BridgeLabels({ ideas, selectedId }: { ideas: readonly Idea[]; selectedId: string }) {
+  const ideaById = new Map(ideas.map((idea) => [idea.id, idea]));
+  return CONNECTIONS.filter((connection) => isConnectedTo(connection, selectedId)).map(
+    ({ from, to, through, curl }) => {
+      const start = ideaById.get(from);
+      const end = ideaById.get(to);
+      if (!start || !end) return null;
+      return (
+        <span
+          key={`${from}-${to}`}
+          className="idea-graph__bridge"
+          style={placeAt(connectionMiddle(start, end, curl))}
+          aria-hidden
+        >
+          {through}
+        </span>
+      );
+    },
+  );
+}
+
+function SelectedNote({ idea, onSelect }: { idea?: Idea; onSelect: (ideaId: string) => void }) {
+  if (!idea) {
+    return (
+      <p>
+        Every line is something two interests share. What I build is on the left, what I wander
+        through is on the right. Choose one to see where it leads, or drag it around.
       </p>
-      <button type="button" className="text-link min-h-11 shrink-0" onClick={onClear}>
-        Put everything back
-      </button>
-    </div>
+    );
+  }
+  return (
+    <>
+      <p aria-live="polite">
+        <strong className="font-display font-medium">{idea.title}.</strong> {idea.note}
+      </p>
+      <ul className="idea-graph__bridges">
+        {bridgesFrom(idea.id).map(({ idea: neighbour, through }) => (
+          <li key={neighbour.id}>
+            <button type="button" onClick={() => onSelect(neighbour.id)}>
+              <span className="text-link">{neighbour.label}</span> through {through}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
 export function IdeaGraph() {
   const [ideas, setIdeas] = useState(IDEAS);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const { canvasRef, isDrawing } = useStrands(ideas, selectedId);
 
-  const moveIdea = (ideaId: number, distance: Position) =>
+  const moveIdea = (ideaId: string, distance: Position) =>
     setIdeas((current) =>
       current.map((idea) =>
         idea.id === ideaId
@@ -149,6 +177,7 @@ export function IdeaGraph() {
       <div className="idea-graph" data-renderer={isDrawing ? "webgpu" : "svg"}>
         <canvas ref={canvasRef} className="idea-graph__layer" aria-hidden />
         {isDrawing ? null : <StaticConnections ideas={ideas} selectedId={selectedId} />}
+        {selectedId ? <BridgeLabels ideas={ideas} selectedId={selectedId} /> : null}
         {ideas.map((idea) => (
           <IdeaHandle
             key={idea.id}
@@ -159,7 +188,17 @@ export function IdeaGraph() {
           />
         ))}
       </div>
-      <SelectedNote idea={ideas.find(({ id }) => id === selectedId)} onClear={reset} />
+      <div className="idea-graph__note">
+        <noscript>
+          <style>{".idea-graph__note > :not(noscript) { display: none }"}</style>
+        </noscript>
+        <div>
+          <SelectedNote idea={ideas.find(({ id }) => id === selectedId)} onSelect={setSelectedId} />
+        </div>
+        <button type="button" className="text-link min-h-11 shrink-0" onClick={reset}>
+          Put everything back
+        </button>
+      </div>
     </div>
   );
 }
