@@ -7,7 +7,6 @@ import { ThemeSwitch } from "./theme-switch";
 
 const MACHINE_FORMATS = [
   { label: "llms.txt", url: "/llms.txt" },
-  { label: "Content API", url: "/api/content" },
   { label: "RSS", url: "/feed.xml" },
 ];
 
