@@ -1,37 +1,41 @@
 import { notFound } from "next/navigation";
 
 import { articleMetadata, ArticlePage, nextArticle } from "@/components/ui/article-page";
-import { getWriting, type Article } from "@/lib/articles";
+import { getNotes, getWriting, type Article, type Note } from "@/lib/articles";
 
 type Props = { params: Promise<{ slug: string }> };
+type LoadedBody = { default: React.ComponentType };
 
 export const dynamicParams = false;
 
-export const generateStaticParams = () => getWriting().map(({ slug }) => ({ slug }));
+const getEveryArticle = (): (Article | Note)[] => [...getWriting(), ...getNotes()];
 
-async function findArticle(params: Props["params"]): Promise<Article> {
+export const generateStaticParams = () => getEveryArticle().map(({ slug }) => ({ slug }));
+
+async function findArticle(params: Props["params"]): Promise<Article | Note> {
   const { slug } = await params;
-  return getWriting().find((article) => article.slug === slug) ?? notFound();
+  return getEveryArticle().find((article) => article.slug === slug) ?? notFound();
 }
 
 export const generateMetadata = async ({ params }: Props) =>
   articleMetadata(await findArticle(params));
 
-async function loadBody({ kind, slug }: Article) {
-  const { default: Body } = (await (kind === "essay"
-    ? import(`@/content/essays/${slug}.mdx`)
-    : import(`@/content/takes/${slug}.mdx`))) as { default: React.ComponentType };
-  return Body;
+function importBody(article: Article | Note): Promise<LoadedBody> {
+  const { kind, slug } = article;
+  if ("folder" in article) return import(`@/content/margins/${article.folder}/${slug}.mdx`);
+  if (kind === "essay") return import(`@/content/essays/${slug}.mdx`);
+  return import(`@/content/takes/${slug}.mdx`);
 }
 
 export default async function WritingPage({ params }: Props) {
   const article = await findArticle(params);
-  const Body = await loadBody(article);
+  const { default: Body } = await importBody(article);
+  const sameKind = getEveryArticle().filter(({ kind }) => kind === article.kind);
   return (
     <ArticlePage
       article={article}
       collection={{ name: "Writing", path: "/writing" }}
-      next={nextArticle(getWriting(), article)}
+      next={nextArticle(sameKind, article)}
     >
       <Body />
     </ArticlePage>

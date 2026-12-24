@@ -1,0 +1,50 @@
+---
+title: "Building a cybersecurity home lab on my MacBook M1"
+date: "2024-11-27"
+summary: "Kali, Juice Shop and DVWA in Docker containers instead of virtual machines, and what an ARM laptop made harder."
+topics:
+  - security
+  - docker
+---
+
+As a cybersecurity enthusiast, I’ve always believed that hands-on practice is the best way to learn. There’s something exciting about breaking into a system — ethically, of course — just to see how it can be defended. So, with my MacBook M1 in hand, I set out to build my own cybersecurity home lab. I didn’t know exactly what I was getting into, but I was eager to see how far I could push my machine in the name of learning.
+
+Instead of using traditional virtualization tools like VirtualBox or VMware, I opted for Docker. Why? Because running full virtual machines on the M1’s ARM architecture is more of a challenge than I was ready to tackle, and Docker felt lightweight, flexible, and powerful enough to get the job done. Little did I know, Docker would end up becoming my new best friend.
+
+## The First Steps
+
+I started by pulling a Kali Linux Docker image. For those who don’t know, Kali is a penetration testing powerhouse, and I was eager to dive into its suite of tools. Spinning up the container for the first time was oddly satisfying — I felt like I had unlocked a new level in my cybersecurity journey.
+
+From there, I installed the essential tools: Nmap for network scanning, Metasploit for exploitation, and Burp Suite for web testing. Watching these tools run inside a lightweight container rather than a heavy virtual machine was a refreshing change. Docker’s speed on the M1 is remarkable. No lag, no stutters — just smooth performance.
+
+## Learning to Let Go
+
+One of the most valuable lessons I learned early on was to let go of perfection. I didn’t need a complex, multi-tiered network with a dozen virtual machines running side by side. Instead, I focused on simplicity. I ran small, vulnerable web applications like OWASP Juice Shop and DVWA (Damn Vulnerable Web App) in Docker containers and practiced exploiting them using the tools inside my Kali container.
+
+The beauty of Docker is that it makes everything disposable. If I messed up or wanted a fresh start, I could tear everything down with a single command and rebuild it just as fast. That freedom to experiment without fear of breaking something was liberating.
+
+## The Challenges
+
+Of course, it wasn’t all smooth sailing. Some tools weren’t optimized for the M1’s ARM architecture, and I had to hunt down workarounds or switch to alternatives. For instance, getting Metasploit to work properly took more patience than I expected. But these challenges became part of the experience. Every hurdle taught me something new about how different tools interact with hardware and software environments.
+
+Networking between containers was another headache at first. I wanted to simulate real-world scenarios where multiple machines talk to each other, and Docker’s networking felt foreign. But after some trial and error, I figured it out. It felt like solving a puzzle, and that small victory was incredibly rewarding.
+
+## What Surprised Me
+
+One thing that surprised me was how little system resources Docker consumed. I had always assumed a cybersecurity lab would push my MacBook to its limits, but even with multiple containers running, my M1 barely broke a sweat. The efficiency of Docker, combined with the power of the M1 chip, made for a smooth experience that felt almost too easy at times.
+
+Another pleasant surprise was how Docker simplified my workflow. Instead of spending hours configuring virtual machines, I could focus on what really mattered: learning and experimenting with cybersecurity tools.
+
+## Reflecting on the Journey
+
+Looking back, setting up this lab was more than just a technical project — it was a reminder of why I love cybersecurity. It’s a field that’s constantly evolving, where every challenge is an opportunity to learn something new.
+
+This home lab became my playground, a place where I could safely break things and figure out how to fix them. It reminded me that cybersecurity is as much about curiosity and creativity as it is about technical skill.
+
+## Final Thoughts
+
+If you’re thinking about setting up your own cybersecurity lab, my advice is simple: just start. Don’t worry about having the perfect setup or the most powerful machine. Whether you’re using Docker, VMs, or even just running scripts on your main OS, the most important thing is to dive in and experiment.
+
+For me, using Docker on my MacBook M1 turned out to be the perfect solution. It’s fast, efficient, and allowed me to focus on what matters most: learning. And in the end, isn’t that what a home lab is all about?
+
+*First published on Medium, 27 November 2024.*

@@ -3,8 +3,8 @@ import { getAllProjects } from "./projects";
 
 export const ENTRY_KINDS = {
   essay: "Essays",
-  take: "Takes",
-  note: "Notes",
+  take: "Bakaiti",
+  note: "Margins",
   "open-source": "Open source",
   experiment: "Experiments",
 } as const;

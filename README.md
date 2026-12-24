@@ -13,7 +13,7 @@ content/
   projects/      one file per project or experiment
   essays/        engineering essays          → /writing/<slug>
   takes/         opinions                    → /writing/<slug>
-  margins/       short notes, by year        → /margins/<slug>
+  margins/       short notes, by year        → /writing/<slug>
   experiments/   long-form experiment pages  → /experiments/<slug>
   workshop/      open-source project docs, synchronized from their repositories
 app/             routes

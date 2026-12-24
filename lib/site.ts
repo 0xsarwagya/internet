@@ -24,7 +24,6 @@ export const NAVIGATION = [
 
 export const FOOTER_NAVIGATION = [
   { label: "Now", path: "/now" },
-  { label: "Margins", path: "/margins" },
   { label: "Archive", path: "/archive" },
   { label: "Research", path: "/research" },
   { label: "Uses", path: "/uses" },

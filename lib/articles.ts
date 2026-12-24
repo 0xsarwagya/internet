@@ -65,7 +65,7 @@ function toArticle(file: ContentFile, kind: ArticleKind): Article {
   return {
     kind,
     slug: file.slug,
-    path: kind === "note" ? `/margins/${file.slug}` : `/writing/${file.slug}`,
+    path: `/writing/${file.slug}`,
     title: requireText(file, "title"),
     summary: optionalText(file, "summary") ?? excerptOf(file.body),
     date: requireDate(file, "date"),

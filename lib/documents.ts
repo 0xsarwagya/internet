@@ -87,8 +87,7 @@ const PAGE_LISTINGS: Record<string, () => string> = {
   work: experienceList,
   "open-source": () => entryList(["open-source"]),
   experiments: () => entryList(["experiment"]),
-  writing: () => entryList(["essay", "take"]),
-  margins: () => entryList(["note"]),
+  writing: () => entryList(["essay", "take", "note"]),
   archive: () => entryList(["essay", "take", "note", "open-source", "experiment"]),
 };
 

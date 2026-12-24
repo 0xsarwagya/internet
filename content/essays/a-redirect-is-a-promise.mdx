@@ -1,0 +1,58 @@
+---
+title: A redirect is a promise
+date: "2026-12-24"
+summary: "I folded six websites into one. Moving the pages was the easy part. The work was keeping every address I had ever handed out."
+topics:
+  - web
+  - architecture
+  - engineering
+---
+
+I had six websites.
+
+One for engineering. One for comedy. One for open source. One about me. One about how I think. And the root domain, which mostly explained where the other five were.
+
+Now I have one.
+
+Moving the content was easy. It was already text in folders. What took care was everything outside the folders: every link somebody had saved, every README pointing at a docs page, every search result still carrying the old address.
+
+An address is the only part of a website other people keep a copy of.
+
+## One table
+
+The first version of a migration like this is usually a pile of redirect rules. Then the content still links to the old addresses, so someone runs a find and replace. Then a synced document brings the old links back.
+
+Now there are two lists of what moved, and they disagree.
+
+So there is one table. An old host, an old path, a new path. The server reads it to redirect visitors. The build reads the same table to rewrite old links inside the content. If a page moves again, one line changes and both follow.
+
+```js
+"oss.sarwagya.wtf": [
+  ["/", "/open-source"],
+  ["/:rest*", "/open-source/:rest*"],
+],
+```
+
+## Permanent means permanent
+
+There is a temporary redirect and a permanent one, and it is tempting to pick the temporary one because it feels safer.
+
+It is safer for me. It tells everyone else to keep the old address and ask again next time.
+
+A permanent redirect is a commitment. Browsers remember it. Search engines move their records over. If I am wrong, I cannot quietly take it back. That is exactly why it is the honest one: I am not coming back to six websites.
+
+## Redirecting to the homepage is not a redirect
+
+The lazy version sends every old address to the new front page. Technically nobody sees an error.
+
+But a person who asked for one specific page and got a front door has been told "not found" by someone too polite to say it.
+
+Every old page lands on the page that replaced it. If something has no replacement, it should say so.
+
+## Check the promise
+
+A redirect nobody tests is a comment.
+
+A small script now walks the whole site, page by page. It asks each address for its HTML and its Markdown, follows every internal link, and fails if anything still points at one of the old hosts. It is not clever. It is about as clever as a person clicking everything, minus the person.
+
+I expected the migration to be about code. It was mostly about manners. You gave people an address. When you move, you leave a note on the door.

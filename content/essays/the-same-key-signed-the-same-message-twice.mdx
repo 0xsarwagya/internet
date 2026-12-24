@@ -1,0 +1,65 @@
+---
+title: The same key signed the same message twice
+date: "2026-12-24"
+summary: "Ed25519 signatures are deterministic on paper. Then I ran my test vectors in WebKit, and the bytes disagreed with every other engine."
+topics:
+  - cryptography
+  - testing
+  - web
+---
+
+Ed25519 signatures are deterministic.
+
+Same key, same message, same sixty-four bytes. It is in RFC 8032, and it is one of the nicest things about the algorithm.
+
+So when I wrote the test vectors for [Ghost](/open-source/ghost), a small library that gives a browser a keypair instead of an account, I had an obvious plan. Take the fixture key from the RFC. Sign a fixed challenge. Pin the output. Recompute it in Node, Chromium, Firefox and WebKit on every run.
+
+If the bytes match everywhere, the protocol is the same everywhere.
+
+WebKit's bytes did not match.
+
+They were not wrong either. The signature verified. It was simply a different valid signature.
+
+## Deterministic on paper
+
+Verification never asks how a signature was made. It only asks whether the maths works out.
+
+That leaves a signer some freedom. An engine can mix fresh randomness into the signing step as protection against side-channel attacks, and nobody checking the result can tell. This is called hedging. WebKit does it.
+
+So the RFC describes one way to sign. The verifier accepts more than one. I had written a test for the first and called it a test for the second.
+
+## What I was actually testing
+
+The pinned signature felt like the strictest possible check. It was strict about the wrong thing.
+
+What an independent implementation has to agree on is this:
+
+- the bytes that get signed,
+- the identifiers derived from the public key,
+- and whether a given signature is valid.
+
+What it does not have to agree on is which valid signature comes out.
+
+So the vectors now check three things. The canonical bytes and the identifiers must match exactly. A signature produced once in Node must verify in every engine. And a fresh signature made inside each engine must verify there too.
+
+The signature bytes themselves are deliberately not compared.
+
+## The bug this would have become
+
+A failing test in my own repository is cheap. The same assumption in an application is not.
+
+If signatures are deterministic, a signature looks like a perfectly good identifier. You could index by it. Deduplicate by it. Use it as a cache key. Use it to notice that a proof has been replayed.
+
+All of that works in the browser on your desk.
+
+Then somebody opens the app in Safari, and the same key signs the same challenge and gets a new name.
+
+Replay protection belongs in the challenge: random, short-lived, used once. Not in the hope that two signatures will look alike.
+
+Ghost's documentation now says it plainly. A signature is valid or it is invalid. It is never an identifier.
+
+## What I kept
+
+Read the specification for what both sides must agree on, and test exactly that. Everything else is an implementation being helpful.
+
+And run the tests in the engine you do not use. Three of the four agreed with me. The fourth one taught me something.
