@@ -62,6 +62,9 @@ async function checkMarkdown({ url, markdownUrl }) {
   const negotiated = await request(path, { headers: { Accept: "text/markdown" } });
   check(negotiated.headers.get("content-type")?.startsWith("text/markdown"), `${path}: not negotiated`);
   check((await negotiated.text()) === twin, `${path}: .md and Accept differ`);
+  const page = await (await request(`/api/v1/document?path=${encodeURIComponent(path)}`)).json();
+  checkAgainstSchema(components.schemas.DocumentWithText, page, `${path} as JSON`);
+  check(`${page.markdown}\n` === twin, `${path}: .md and JSON differ`);
   const prose = twin.replace(/^(`{3,}).*?^\1/gms, "");
   check((prose.match(/^# /gm) ?? []).length === 1, `${path}: Markdown needs one h1`);
   check(!/^<\/?[A-Z]/m.test(prose), `${path}: Markdown still has components`);
@@ -96,7 +99,8 @@ function checkAgainstSchema(schema, entry, label) {
 }
 
 async function checkOperation([template, { get }]) {
-  const path = (get.parameters ?? []).reduce((url, { name, example }) => url.replace(`{${name}}`, example), template);
+  const query = (get.parameters ?? []).map(({ name, example }) => `${name}=${encodeURIComponent(example)}`).join("&");
+  const path = `${template}?${query}`;
   const response = await request(path);
   const [contentType] = Object.keys(get.responses[200].content);
   check(response.status === 200, `${path}: ${response.status}`);
@@ -137,9 +141,18 @@ const PROBLEMS = [
   { path: "/api/content", method: "POST", status: 405, code: "method_not_allowed" },
   { path: "/api/%63ontent", method: "POST", status: 405, code: "method_not_allowed" },
   { path: "/api/content", method: "DELETE", status: 405, code: "method_not_allowed" },
+  { path: "/api/v1/content", method: "POST", status: 405, code: "method_not_allowed" },
+  { path: "/api/v1/document?path=/about", method: "PUT", status: 405, code: "method_not_allowed" },
+  { path: "/api/v1/document", method: "GET", status: 400, code: "missing_parameter" },
+  { path: "/api/v1/document?path=", method: "GET", status: 400, code: "missing_parameter" },
+  { path: "/api/v1/document?path=/nope", method: "GET", status: 404, code: "not_found" },
+  { path: "/api/v1/document?path=__proto__", method: "GET", status: 404, code: "not_found" },
+  { path: "/api/v1/nope", method: "GET", status: 404, code: "not_found" },
 ];
 
-const contentList = await (await request("/api/content")).json();
+const contentList = await (await request("/api/v1/content")).json();
+const unversioned = await (await request("/api/content")).text();
+check(unversioned === JSON.stringify(contentList), "/api/content differs from /api/v1/content");
 const { documents } = contentList;
 const { paths, components } = await (await request("/openapi.json")).json();
 checkAgainstSchema(components.schemas.ContentList, contentList, "content API");

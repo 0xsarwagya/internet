@@ -9,6 +9,8 @@ const READ_METHODS = ["GET", "HEAD"];
 export const config = {
   matcher: [
     "/api/content",
+    "/api/v1/content",
+    "/api/v1/document",
     {
       source: "/((?!_next/|api(?:/|$)|og(?:/|$)|oss-assets/|photography/|.*\\.[a-z0-9]+$).*)",
       missing: [{ type: "header", key: "rsc" }],

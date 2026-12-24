@@ -1,7 +1,7 @@
 ---
-title: Content API for developers
-heading: The sarwagya.wtf API
-description: How to read everything on sarwagya.wtf from code or an agent, with endpoints, example requests, errors and an OpenAPI description.
+title: sarwagya.wtf Content API
+heading: sarwagya.wtf Content API
+description: The Content API of sarwagya.wtf, for reading every page by Sarwagya Singh from code or an agent. Endpoints, examples, errors and versioning.
 updated: 2026-12-24
 ---
 
@@ -12,63 +12,75 @@ Everything published here can be read by a program. The API is read-only, and it
 List every page:
 
 ```bash
-curl https://sarwagya.wtf/api/content
+curl https://sarwagya.wtf/api/v1/content
 ```
 
-Each entry has a `markdownUrl`. Fetch it to read the page itself:
+Read one of them, using the path from its address:
 
 ```bash
-curl https://sarwagya.wtf/writing/a-redirect-is-a-promise.md
-```
-
-Or keep the normal address and ask for Markdown:
-
-```bash
-curl -H "Accept: text/markdown" https://sarwagya.wtf/about
+curl "https://sarwagya.wtf/api/v1/document?path=/about"
 ```
 
 ## Endpoints
 
 | Address | What it returns |
 | --- | --- |
-| `/api/content` | Every page as JSON: kind, title, description, addresses and dates |
-| `/{page}.md` | A top-level page, such as `/about.md`. The home page is `/index.md` |
-| `/writing/{slug}.md` | An essay, take or note |
-| `/open-source/{project}.md` | What a project does and how to install it |
-| `/llms-full.txt` | Every page in one file |
+| `/api/v1/content` | Every page: kind, title, description, addresses and dates |
+| `/api/v1/document?path=` | One page: the same facts, and its whole text as Markdown |
 
-The [OpenAPI description](/openapi.json) covers all of these, with an `operationId`, typed parameters and a response schema for each. Tools that turn OpenAPI into function calls can load it as it is.
+Both answer with JSON. The [OpenAPI description](/openapi.json) has an `operationId`, typed parameters and a schema for every response, so tools that turn OpenAPI into function calls can use it.
 
 ## Finding one kind of page
 
-`/api/content` returns everything at once, so filter it on your side. This lists the essays:
+`/api/v1/content` returns everything at once, so filter it on your side. This lists the essays:
 
 ```js
-const response = await fetch("https://sarwagya.wtf/api/content");
+const response = await fetch("https://sarwagya.wtf/api/v1/content");
 const { documents } = await response.json();
 const essays = documents.filter(({ kind }) => kind === "essay");
 ```
 
 The kinds are `page`, `essay`, `take`, `note`, `project`, `documentation` and `experiment`. `published` and `updated` are only there when the date is recorded.
 
+## Plain Markdown
+
+You don’t need the API to read a page. Add `.md` to its address, or ask for Markdown:
+
+```bash
+curl https://sarwagya.wtf/writing/a-redirect-is-a-promise.md
+curl -H "Accept: text/markdown" https://sarwagya.wtf/about
+```
+
+[llms-full.txt](/llms-full.txt) has every page in one file.
+
 ## Errors
 
-`/api/content` and unknown endpoints under `/api` answer errors as JSON, in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) format:
+`/api/v1/content`, `/api/v1/document` and unknown endpoints under `/api` answer errors as JSON, in the [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) format:
 
 ```json
 {
   "title": "Not Found",
   "status": 404,
-  "detail": "No API endpoint has this address.",
+  "detail": "No page has this path.",
   "code": "not_found",
-  "resolution": "Use https://sarwagya.wtf/api/content, or read https://sarwagya.wtf/openapi.json for every endpoint."
+  "resolution": "Use the path of a url listed by https://sarwagya.wtf/api/v1/content, starting with a slash."
 }
 ```
 
-`code` stays the same, so check that rather than the wording. A Markdown address with no page gives a 404 with a short Markdown body.
+`code` stays the same, so check that rather than the wording. It is `missing_parameter`, `not_found` or `method_not_allowed`.
+
+## Versions
+
+The version is in the address. New fields and endpoints can appear in `v1` at any time, so ignore what you don’t recognise. Removing or changing something means a new version.
+
+Before an old version goes away, its responses carry a [`Deprecation`](https://www.rfc-editor.org/rfc/rfc9745) header and a [`Sunset`](https://www.rfc-editor.org/rfc/rfc8594) header with the last day, at least 90 days ahead. Nothing is deprecated now. `/api/content`, without a version, returns the same as `v1`.
+
+## Limits
+
+The API sets no rate limit, so it sends no rate-limit headers. The list only changes when I publish something, so please keep a copy rather than fetching it for every question. If you ever get a `429`, wait as long as its `Retry-After` header says.
 
 ## Libraries
 
-The API has no client library, because `fetch` is enough. My own packages are separate, and each has its documentation under [Open source](/open-source).
+There is no client library, because `fetch` is enough. My own packages are separate, and each has its documentation under [Open source](/open-source).
 
 Something wrong or missing? [Tell me](/contact).

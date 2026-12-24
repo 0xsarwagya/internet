@@ -3,7 +3,7 @@ export type Problem = {
   title: string;
   status: number;
   detail: string;
-  code: "not_found" | "method_not_allowed";
+  code: "missing_parameter" | "not_found" | "method_not_allowed";
   resolution: string;
 };
 

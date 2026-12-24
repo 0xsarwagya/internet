@@ -8,7 +8,7 @@ const MISSING = `# Not found
 
 - [Everything on this site](${SITE.url}/llms.txt)
 - [Archive](${SITE.url}/archive.md)
-- [Content API](${SITE.url}/api/content)
+- [Content API](${SITE.url}/api/v1/content)
 `;
 
 const HEADERS = {

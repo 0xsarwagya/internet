@@ -7,7 +7,7 @@ const reportMissing = () =>
     status: 404,
     detail: "No API endpoint has this address.",
     code: "not_found",
-    resolution: `Use ${SITE.url}/api/content, or read ${SITE.url}/openapi.json for every endpoint.`,
+    resolution: `Use ${SITE.url}/api/v1/content, or read ${SITE.url}/openapi.json for every endpoint.`,
   });
 
 export {
