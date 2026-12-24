@@ -1,0 +1,62 @@
+import {
+  optionalText,
+  readContentFiles,
+  requireDate,
+  requireOneOf,
+  requireText,
+  requireUrl,
+} from "./frontmatter";
+
+const SHELVES = ["open-source", "experiment"] as const;
+const STATUSES = [
+  "stable",
+  "beta",
+  "experimental",
+  "early development",
+  "live",
+  "stopped",
+] as const;
+
+export type Project = {
+  slug: string;
+  title: string;
+  summary: string;
+  shelf: (typeof SHELVES)[number];
+  status: (typeof STATUSES)[number];
+  /** The day the repository or site went public. */
+  date: string;
+  url: string;
+  repository?: string;
+  license?: string;
+  packageName?: string;
+  isFeatured: boolean;
+};
+
+let cachedProjects: Project[] | null = null;
+
+export function getAllProjects(): Project[] {
+  cachedProjects ??= readContentFiles("content/projects")
+    .map((file) => ({
+      slug: file.slug,
+      title: requireText(file, "title"),
+      summary: requireText(file, "summary"),
+      shelf: requireOneOf(file, "shelf", SHELVES),
+      status: requireOneOf(file, "status", STATUSES),
+      date: requireDate(file, "date"),
+      url: requireUrl(file, "url"),
+      repository: optionalText(file, "repository"),
+      license: optionalText(file, "license"),
+      packageName: optionalText(file, "package"),
+      isFeatured: file.fields.featured === true,
+    }))
+    .sort((left, right) => right.date.localeCompare(left.date));
+  return cachedProjects;
+}
+
+export function getProjectsOnShelf(shelf: Project["shelf"]): Project[] {
+  return getAllProjects().filter((project) => project.shelf === shelf);
+}
+
+export function packageNamesOf(projects: readonly Project[]): string[] {
+  return projects.flatMap((project) => project.packageName ?? []);
+}
