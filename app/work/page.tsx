@@ -1,4 +1,6 @@
 import { Masthead } from "@/components/ui/masthead";
+import { LogoLink } from "@/components/ui/logo-link";
+import { OrganisationTile } from "@/components/ui/organisation-tile";
 import { PageBody, pageMetadata } from "@/components/ui/page-body";
 import { Section } from "@/components/ui/section";
 import { ROLES, STUDIES } from "@/content/experience";
@@ -9,12 +11,15 @@ type HistoryRow = { title: string; place: string; dates: string };
 
 function History({ rows }: { rows: readonly HistoryRow[] }) {
   return (
-    <ul className="entry-list">
+    <ul className="entry-list history">
       {rows.map(({ title, place, dates }) => (
         <li key={`${place} ${title}`} className="entry">
-          <span className="entry__title">{place}</span>
-          <span className="entry__date">{dates}</span>
-          <span className="entry__summary">{title}</span>
+          <OrganisationTile name={place} />
+          <div className="history__facts">
+            <span className="history__place">{place}</span>
+            <span className="entry__date">{dates}</span>
+            <span className="entry__summary">{title}</span>
+          </div>
         </li>
       ))}
     </ul>
@@ -26,7 +31,7 @@ export default function WorkPage() {
     <>
       <Masthead heading="Work" />
       <div className="frame">
-        <PageBody slug="work" />
+        <PageBody slug="work" components={{ a: LogoLink }} />
         <Section heading="Roles">
           <History
             rows={ROLES.map(({ role, organisation, dates }) => ({ title: role, place: organisation, dates }))}
