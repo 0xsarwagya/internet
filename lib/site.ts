@@ -28,6 +28,7 @@ export const FOOTER_NAVIGATION = [
   { label: "Research", path: "/research" },
   { label: "Uses", path: "/uses" },
   { label: "Colophon", path: "/colophon" },
+  { label: "Links", path: "/me" },
   { label: "Contact", path: "/contact" },
   { label: "Privacy", path: "/privacy" },
 ] as const;

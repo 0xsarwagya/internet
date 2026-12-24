@@ -1,17 +1,9 @@
 import Link from "next/link";
 
+import { PROFILES } from "@/content/links";
 import { FOOTER_NAVIGATION, SITE } from "@/lib/site";
 
 import { ThemeSwitch } from "./theme-switch";
-
-const PROFILES = [
-  { label: "GitHub", url: "https://github.com/0xsarwagya" },
-  { label: "npm", url: "https://www.npmjs.com/~0xsarwagya" },
-  { label: "LinkedIn", url: "https://www.linkedin.com/in/0xsarwagya" },
-  { label: "X", url: "https://twitter.com/0xsarwagya" },
-  { label: "Hacker News", url: "https://news.ycombinator.com/user?id=0xsarwagya" },
-  { label: "Instagram", url: "https://instagram.com/0xsarwagya" },
-];
 
 const MACHINE_FORMATS = [
   { label: "llms.txt", url: "/llms.txt" },

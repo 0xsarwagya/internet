@@ -3,6 +3,22 @@ import { LOGOS } from "./logos";
 /** Every icon on the shelf, on a 64 unit grid. Each is complete when it stands still. */
 export const MARKS: Readonly<Record<string, React.ReactNode>> = {
   ...LOGOS,
+  signature: (
+    <>
+      <path d="M44 22c-1-6-6-9-12-9-7 0-12 4-12 10 0 13 25 6 25 18 0 7-6 11-13 11s-13-4-13-11" className="line dim" />
+      <path
+        d="M44 22c-1-6-6-9-12-9-7 0-12 4-12 10 0 13 25 6 25 18 0 7-6 11-13 11s-13-4-13-11"
+        pathLength={100}
+        className="line line--thick mark__thought"
+      />
+    </>
+  ),
+  writing: (
+    <>
+      <path d="M14 20h36M14 32h36M14 46q4-8 8 0t8 0 8 0h6" className="line dim" />
+      <path d="M14 46q4-8 8 0t8 0 8 0h6" pathLength={100} className="line line--thick mark__thought" />
+    </>
+  ),
   ontoly: (
     <>
       <path d="M18 20H46M18 20L32 46M46 20L32 46" className="line dim" />

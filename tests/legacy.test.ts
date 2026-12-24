@@ -10,7 +10,7 @@ const MOVED: [string, string][] = [
   ["https://eng.sarwagya.wtf/learnings/a", "/writing/a"],
   ["https://bakaiti.sarwagya.wtf/takes/a#end", "/writing/a#end"],
   ["https://oss.sarwagya.wtf/ghost/docs/x", "/open-source/ghost/docs/x"],
-  ["https://me.sarwagya.wtf", "/about"],
+  ["https://me.sarwagya.wtf", "/me"],
   ["https://oss.sarwagya.wtf/icon.svg", "/icon.svg"],
   ["https://nonlinear.sarwagya.wtf/og-image.png", "/og/experiments/nonlinear"],
   ["https://nonlinear.sarwagya.wtf/gallery", "/experiments/nonlinear#graph"],

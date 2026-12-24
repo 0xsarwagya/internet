@@ -4,12 +4,14 @@ import { readFileSync } from "node:fs";
 import matter from "gray-matter";
 
 import { DESK_THINGS } from "../content/desk";
+import { FILM_PROFILE, PROFILES } from "../content/links";
 import { FRAGMENTS } from "../content/fragments";
 import { PHOTOGRAPHS } from "../content/photography";
 import { ROLES, STUDIES } from "@/content/experience";
 
 import { getArchive, type Entry } from "./archive";
 import { getNotes, getWriting } from "./articles";
+import { getDoorways } from "./doorways";
 import { toPlainMarkdown } from "./markdown";
 import { connectedIdeas, IDEAS } from "./nonlinear";
 import { getEverythingMade, type Made } from "./made";
@@ -101,6 +103,8 @@ const ideaList = () =>
     }),
   ].join("\n");
 
+const whereaboutsLine = () => `${CURRENT_PLACE.city}, ${CURRENT_PLACE.country.name}`;
+
 function whereaboutsList(): string {
   const { city, country } = CURRENT_PLACE;
   const countryNames = COUNTRIES.map(({ name }) => name).join(", ");
@@ -110,11 +114,21 @@ function whereaboutsList(): string {
   ].join("\n");
 }
 
+const linkList = () =>
+  [
+    whereaboutsLine(),
+    getDoorways()
+      .map(({ title, url, detail }) => `- ${linkTo(title, url)}: ${detail}`)
+      .join("\n"),
+    underHeading("Profiles", [...PROFILES, FILM_PROFILE].map(({ label, url }) => `- ${linkTo(label, url)}`)),
+  ].join("\n\n");
+
 /** What a page's template adds below its text. */
 const PAGE_LISTINGS: Record<string, () => string> = {
   [HOME_SLUG]: () => 
     [whereaboutsList(), deskList(), madeList(), careerText(), latestList(), fragmentList(), sectionList()].join("\n\n"),
   about: photographList,
+  me: linkList,
   work: experienceList,
   "open-source": () => projectLines("open-source"),
   experiments: () => projectLines("experiment"),
