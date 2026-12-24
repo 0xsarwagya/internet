@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { modernHref } from "../lib/legacy.mjs";
+import { legacyRedirects, modernHref } from "../lib/legacy.mjs";
 import { resolveWorkshopHref } from "../lib/workshop-links.mjs";
 
 const MOVED: [string, string][] = [
@@ -37,3 +37,9 @@ for (const [before, after] of WORKSHOP) {
   test(`workshop ${before} becomes ${after}`, () =>
     assert.equal(resolveWorkshopHref(before, "ghost/docs/guides/start.mdx"), after));
 }
+
+test("a moved Ontoly page keeps its Markdown address", () => {
+  const sources = legacyRedirects().map(({ source, destination }) => `${source} ${destination}`);
+  const docs = "/open-source/ontoly/docs";
+  assert.ok(sources.includes(`${docs}/release-notes-alpha.md ${docs}/version-matrix.md`));
+});

@@ -1,25 +1,13 @@
 import { Fragment } from "react";
 
-type CompatibilityRow = Record<string, string | undefined> & { note?: string };
-
-type CompatibilityColumn = { key: string; label: string };
-
-const DEFAULT_COLUMNS: CompatibilityColumn[] = [
-  { key: "runtime", label: "Runtime" },
-  { key: "adapter", label: "Adapter" },
-  { key: "request", label: "Request" },
-  { key: "connect", label: "Connect" },
-  { key: "read", label: "Read" },
-  { key: "write", label: "Write" },
-  { key: "notify", label: "Notify" },
-];
+import { DEFAULT_COLUMNS, type CompatibilityColumn, type CompatibilityRow } from "@/lib/compatibility";
 
 export function CompatibilityMatrix({
   rows,
   columns = DEFAULT_COLUMNS,
 }: {
   rows: CompatibilityRow[];
-  columns?: CompatibilityColumn[];
+  columns?: readonly CompatibilityColumn[];
 }) {
   return (
     <table>

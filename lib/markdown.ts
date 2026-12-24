@@ -1,4 +1,4 @@
-import type { PhrasingContent, Root, RootContent } from "mdast";
+import type { PhrasingContent, Root, RootContent, TableRow } from "mdast";
 import type { Graph3DProps } from "@/components/graph3d/types";
 import type { MdxJsxAttribute, MdxJsxFlowElement, MdxJsxTextElement } from "mdast-util-mdx-jsx";
 import remarkGfm from "remark-gfm";
@@ -8,6 +8,7 @@ import remarkStringify from "remark-stringify";
 import { unified } from "unified";
 import { VFile } from "vfile";
 
+import { DEFAULT_COLUMNS, type CompatibilityColumn, type CompatibilityRow } from "./compatibility";
 import { describeGraph } from "./graph-in-words";
 import { readLiteral } from "./literal";
 import remarkSite from "./remark-site.mjs";
@@ -80,6 +81,24 @@ function graphList(element: MdxJsxFlowElement): FlowNode {
   };
 }
 
+const tableRow = (cells: readonly string[]): TableRow => ({
+  type: "tableRow",
+  children: cells.map((value) => ({ type: "tableCell", children: [{ type: "text", value }] })),
+});
+
+function matrixTable(element: MdxJsxFlowElement): FlowNode {
+  const rows = dataAttribute(element, "rows") as CompatibilityRow[];
+  const columns = (dataAttribute(element, "columns") as CompatibilityColumn[] | undefined) ?? DEFAULT_COLUMNS;
+  const shownColumns = rows.some(({ note }) => note) ? [...columns, { key: "note", label: "Note" }] : columns;
+  return {
+    type: "table",
+    children: [
+      tableRow(shownColumns.map(({ label }) => label)),
+      ...rows.map((row) => tableRow(shownColumns.map(({ key }) => row[key] ?? ""))),
+    ],
+  };
+}
+
 /** What each documentation component says once it is plain Markdown. */
 function plainNodesOf(element: MdxJsxFlowElement): FlowNode[] {
   const attributes = attributesOf(element);
@@ -95,7 +114,7 @@ function plainNodesOf(element: MdxJsxFlowElement): FlowNode[] {
     case "ProjectLinks":
       return [linkList(attributes)];
     case "CompatibilityMatrix":
-      return [{ type: "code", lang: "js", value: attributes.rows ?? "" }];
+      return [matrixTable(element)];
     case "Graph3D":
       return [graphList(element)];
     default:
