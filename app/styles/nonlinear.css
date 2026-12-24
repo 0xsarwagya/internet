@@ -28,10 +28,6 @@
     margin-top: 1.5rem;
   }
 
-  .idea-graph__note p:focus {
-    outline: none;
-  }
-
   .idea-graph__note p {
     max-width: 40rem;
     padding-top: 0.5rem;

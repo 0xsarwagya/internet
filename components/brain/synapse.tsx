@@ -59,7 +59,7 @@ export function Synapse({ topicId }: { topicId: string | null }) {
       className="synapse"
       data-blocked={isBlocked || undefined}
       role="img"
-      aria-label={`A synapse: ${MESSENGERS[topicId ?? ""] ?? "dopamine and norepinephrine"} cross the gap to receptors, and transporters ${isBlocked ? "are blocked" : "carry them back"}`}
+      aria-label={`A synapse: ${MESSENGERS[topicId ?? ""] ?? "dopamine and norepinephrine"} crossing the gap to receptors, with transporters ${isBlocked ? "blocked" : "carrying the rest back"}`}
     >
       <g fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M214 0v18c0 22-94 24-94 92v64h11M266 0v18c0 22 94 24 94 92v64h-11M153 174h174" />
@@ -94,11 +94,11 @@ export function Synapse({ topicId }: { topicId: string | null }) {
           <Messenger x={x} y={222} isRing={isRing(index)} />
         </g>
       ))}
-      <Messenger x={14} y={18} isRing={false} />
-      <Messenger x={14} y={44} isRing />
+      <Messenger x={8} y={10} isRing={false} />
+      <Messenger x={8} y={34} isRing />
       <g className="synapse__labels">
-        <text x="28" y="24">dopamine</text>
-        <text x="28" y="50">norepinephrine</text>
+        <text x="20" y="16">dopamine</text>
+        <text x="20" y="40">norepinephrine</text>
         <text x="370" y="110">sends</text>
         <text x="370" y="178">carries back</text>
         <text x="370" y="228">the gap</text>

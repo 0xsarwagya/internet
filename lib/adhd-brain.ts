@@ -114,7 +114,7 @@ const NETWORKS: BrainLayer = {
       title: "Salience network",
       role: "Picks out what matters right now, and is thought to help switch between the other two.",
       finding:
-        "In the same scans it was one of the networks that stood slightly less apart from the default mode network.",
+        "In the largest scans of young people with ADHD, it was one of the networks that stood slightly less apart from the default mode network.",
       structures: ["insula", "caudalanteriorcingulate"],
       view: { turn: 2.05, tilt: 0.05 },
     },
