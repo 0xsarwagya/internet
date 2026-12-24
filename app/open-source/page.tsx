@@ -14,9 +14,7 @@ export default async function OpenSourcePage() {
     <>
       <Masthead heading="Open source" />
       <div className="frame">
-        <div className="pt-[clamp(3rem,7vw,6rem)]">
-          <PageBody slug="open-source" />
-        </div>
+        <PageBody slug="open-source" />
         <Section heading="Projects">
           <ProjectList projects={projects} downloads={downloads} />
         </Section>

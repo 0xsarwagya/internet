@@ -1,19 +1,13 @@
-export function Section({
-  heading,
-  aside,
-  children,
-}: {
-  heading: string;
-  aside?: React.ReactNode;
-  children: React.ReactNode;
-}) {
+type SectionProps = { heading: string; aside?: React.ReactNode; children: React.ReactNode };
+
+export function Section({ heading, aside, children }: SectionProps) {
   return (
     <section className="section">
-      <div className="section__aside">
-        <h2 className="section__heading">{heading}</h2>
-        {aside ? <div className="mt-3 max-w-[22rem] text-stone">{aside}</div> : null}
+      <div className="section__top">
+        <h2>{heading}</h2>
+        {aside}
       </div>
-      <div className="section__body">{children}</div>
+      {children}
     </section>
   );
 }

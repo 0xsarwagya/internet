@@ -13,8 +13,8 @@ function currentMarker(pathname: string, sectionPath: string) {
 export function SiteHeader() {
   const pathname = usePathname();
   return (
-    <header className="site-header night">
-      <nav className="site-header__inner frame" aria-label="Main">
+    <header className="site-header frame">
+      <nav className="site-header__inner" aria-label="Main">
         <Link
           href="/"
           className="site-header__name"

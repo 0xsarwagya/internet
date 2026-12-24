@@ -49,12 +49,12 @@ export function DocsPager({ slug, current }: DocsProps) {
     { label: "Next", doc: docs[position + 1] },
   ];
   return (
-    <nav aria-label="Reading order" className="mt-16 grid max-w-[44rem] gap-6 border-t border-line pt-6 sm:grid-cols-2">
+    <nav aria-label="Reading order" className="section sm:grid-cols-2">
       {neighbours.map(({ label, doc }) =>
         doc ? (
-          <Link key={label} href={docHref(slug, doc)} className="hover:underline">
+          <Link key={label} href={docHref(slug, doc)}>
             <span className="block text-stone">{label}</span>
-            <span className="font-display text-lg font-medium">{doc.title}</span>
+            <span className="text-link">{doc.title}</span>
           </Link>
         ) : null,
       )}

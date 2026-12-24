@@ -8,7 +8,7 @@ const STRANDS_PER_CONNECTION = 9;
 const VERTICES_PER_STRAND = 40 * 6;
 const FLOATS_PER_CONNECTION = 8;
 const EMPHASIS_EASING = 0.12;
-const INK = [10 / 255, 10 / 255, 10 / 255, 1] as const;
+const INK = [17 / 255, 17 / 255, 17 / 255, 1] as const;
 
 type Scene = { ideas: readonly Idea[]; selectedId: number | null };
 

@@ -7,6 +7,3 @@ next-env.d.ts
 !.env.example
 .DS_Store
 *.log
-
-# Fetched by scripts/fetch-fonts.mjs
-assets/fonts/

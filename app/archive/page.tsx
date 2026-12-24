@@ -13,9 +13,7 @@ export default function ArchivePage() {
     <>
       <Masthead heading="Archive" />
       <div className="frame">
-        <div className="pt-[clamp(3rem,7vw,6rem)] pb-10">
-          <PageBody slug="archive" />
-        </div>
+        <PageBody slug="archive" />
         <FilteredYears legend="Show entries by kind" labels={LABELS} entries={entries} />
       </div>
     </>

@@ -13,9 +13,7 @@ export default function MarginsPage() {
     <>
       <Masthead heading="Margins" />
       <div className="frame">
-        <div className="pt-[clamp(3rem,7vw,6rem)] pb-10">
-          <PageBody slug="margins" />
-        </div>
+        <PageBody slug="margins" />
         <FilteredYears legend="Show notes by subject" labels={LABELS} entries={entries} />
       </div>
     </>

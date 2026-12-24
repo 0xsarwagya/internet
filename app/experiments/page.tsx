@@ -14,9 +14,7 @@ export default function ExperimentsPage() {
     <>
       <Masthead heading="Experiments" />
       <div className="frame">
-        <div className="pt-[clamp(3rem,7vw,6rem)]">
-          <PageBody slug="experiments" />
-        </div>
+        <PageBody slug="experiments" />
         <Section heading="Running">
           <ProjectList projects={running} />
         </Section>

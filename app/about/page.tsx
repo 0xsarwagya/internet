@@ -2,6 +2,7 @@ import Image from "next/image";
 
 import { Masthead } from "@/components/ui/masthead";
 import { PageBody, pageMetadata } from "@/components/ui/page-body";
+import { Section } from "@/components/ui/section";
 import { PHOTOGRAPHS, type Photograph } from "@/content/photography";
 import { JsonLd, personJsonLd } from "@/lib/seo/json-ld";
 import { SITE } from "@/lib/site";
@@ -17,10 +18,10 @@ function Frame({ photograph }: { photograph: Photograph }) {
         width={width}
         height={height}
         alt={subject}
-        sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 26rem"
-        className="aspect-[3/4] w-full object-cover grayscale contrast-[1.1]"
+        sizes="(max-width: 639px) 100vw, 20rem"
+        className="aspect-[3/4] w-full rounded-lg object-cover grayscale contrast-[1.1]"
       />
-      <figcaption className="mt-3 text-[0.9375rem]">
+      <figcaption className="mt-2 text-sm">
         {subject}. <span className="text-stone">{place}</span>
       </figcaption>
     </figure>
@@ -32,23 +33,20 @@ export default function AboutPage() {
     <>
       <JsonLd data={personJsonLd(SITE.person)} />
       <Masthead heading={SITE.person.name} />
-      <div className="frame py-[clamp(3rem,7vw,6rem)]">
+      <div className="frame">
         <PageBody slug="about" />
       </div>
-      <section className="night" aria-labelledby="photographs">
-        <div className="frame py-[clamp(3.5rem,8vw,7rem)]">
-          <h2 id="photographs" className="section__heading">
-            Photographs
-          </h2>
-          <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="frame">
+        <Section heading="Photographs">
+          <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2">
             {PHOTOGRAPHS.map((photograph) => (
               <li key={photograph.file}>
                 <Frame photograph={photograph} />
               </li>
             ))}
           </ul>
-        </div>
-      </section>
+        </Section>
+      </div>
     </>
   );
 }

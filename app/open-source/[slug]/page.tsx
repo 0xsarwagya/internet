@@ -36,7 +36,7 @@ export default async function WorkshopProjectPage({ params }: Props) {
         ])}
       />
       <Masthead heading={project.name} details={<WorkshopNav project={project} />} />
-      <article className="frame py-[clamp(3rem,7vw,6rem)]">
+      <article className="frame">
         <div className="prose">
           <Landing />
         </div>

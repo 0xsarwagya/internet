@@ -10,7 +10,7 @@ const fromRoot = (relativePath) => path.join(import.meta.dirname, relativePath);
 const nextConfig = {
   pageExtensions: ["ts", "tsx"],
   outputFileTracingRoot: import.meta.dirname,
-  outputFileTracingIncludes: { "/**": ["./content/**/*", "./assets/fonts/*.ttf"] },
+  outputFileTracingIncludes: { "/**": ["./content/**/*", "./assets/*.ttf"] },
   turbopack: {
     root: import.meta.dirname,
     rules: { "*.wgsl": wgslTurbopackRule({ minify: true }) },
@@ -30,16 +30,6 @@ const nextConfig = {
 const withMDX = createMDX({
   options: {
     remarkPlugins: [["remark-frontmatter"], ["remark-gfm"], [fromRoot("lib/remark-site.mjs")]],
-    rehypePlugins: [
-      [
-        "rehype-pretty-code",
-        {
-          theme: { light: "min-light", dark: "min-dark" },
-          defaultColor: false,
-          keepBackground: false,
-        },
-      ],
-    ],
   },
 });
 

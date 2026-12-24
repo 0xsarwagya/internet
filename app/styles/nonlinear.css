@@ -1,8 +1,15 @@
 @layer components {
+  .figure-panel {
+    width: min(100% - 2.5rem, 64rem);
+    margin: 0 auto 3.5rem;
+    padding: 1rem clamp(1rem, 4vw, 2.5rem) 1.25rem;
+    border-radius: 0.75rem;
+    overflow: clip;
+  }
+
   .idea-graph {
     position: relative;
     aspect-ratio: 16 / 9;
-    margin-top: 2rem;
   }
 
   .idea-graph__layer {
@@ -22,7 +29,7 @@
   }
 
   .idea-graph__note p {
-    max-width: 42.5rem;
+    max-width: 40rem;
     padding-top: 0.5rem;
   }
 
@@ -95,6 +102,8 @@
     }
 
     .idea:not([data-kind="core"], [aria-pressed="true"]) .idea__label {
+      width: 1px;
+      overflow: hidden;
       clip-path: inset(50%);
     }
   }

@@ -1,4 +1,5 @@
 import { IdeaGraph } from "@/components/nonlinear/idea-graph";
+import { Masthead } from "@/components/ui/masthead";
 import { Section } from "@/components/ui/section";
 import Essay from "@/content/experiments/nonlinear.mdx";
 import { connectedIdeas, IDEAS } from "@/lib/nonlinear";
@@ -46,14 +47,12 @@ export default function NonlinearPage() {
           { name: "Nonlinear", path: PATH },
         ])}
       />
-      <header className="night" id="graph">
-        <div className="frame pb-8 pt-10">
-          <h1 className="masthead__heading">Nonlinear</h1>
-          <IdeaGraph />
-        </div>
-      </header>
+      <Masthead heading="Nonlinear" />
+      <div className="figure-panel night" id="graph">
+        <IdeaGraph />
+      </div>
       <div className="frame">
-        <article className="prose py-[clamp(3rem,7vw,6rem)]">
+        <article className="prose">
           <Essay />
         </article>
         <Section heading="Every idea, in words">

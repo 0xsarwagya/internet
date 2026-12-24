@@ -13,9 +13,7 @@ export default function WritingPage() {
     <>
       <Masthead heading="Writing" />
       <div className="frame">
-        <div className="pt-[clamp(3rem,7vw,6rem)] pb-10">
-          <PageBody slug="writing" />
-        </div>
+        <PageBody slug="writing" />
         <FilteredYears legend="Show writing by kind" labels={LABELS} entries={entries} />
       </div>
     </>

@@ -6,8 +6,8 @@ export function Callout({
   children: React.ReactNode;
 }) {
   return (
-    <aside className="border border-line p-5 [&_p+p]:mt-3">
-      <p className="mb-2 font-display font-medium">{type === "warning" ? "Warning" : "Note"}</p>
+    <aside className="rounded-lg bg-wash p-5 [&_p+p]:mt-3">
+      <p className="mb-1 font-medium text-ink">{type === "warning" ? "Warning" : "Note"}</p>
       {children}
     </aside>
   );

@@ -26,9 +26,7 @@ export default function WorkPage() {
     <>
       <Masthead heading="Work" />
       <div className="frame">
-        <div className="pt-[clamp(3rem,7vw,6rem)]">
-          <PageBody slug="work" />
-        </div>
+        <PageBody slug="work" />
         <Section heading="Roles">
           <History
             rows={ROLES.map(({ role, organisation, dates }) => ({ title: role, place: organisation, dates }))}

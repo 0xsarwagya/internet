@@ -4,6 +4,7 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 
 import { findDocument } from "@/lib/documents";
+import { getPage, HOME_SLUG } from "@/lib/pages";
 
 const SIZE = { width: 1200, height: 630 };
 const LONG_TITLE_LENGTH = 48;
@@ -21,9 +22,9 @@ function Card({ title }: { title: string }) {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: 72,
-        background: "#0a0a0a",
+        background: "#111111",
         color: "#ffffff",
-        fontFamily: "General Sans",
+        fontFamily: "Inter",
       }}
     >
       <div style={{ fontSize: 32 }}>sarwagya.wtf</div>
@@ -37,13 +38,13 @@ export async function GET(_request: Request, { params }: Context) {
   const document = findDocument(`/${segments.join("/")}`);
   if (!document) return new Response("Not found", { status: 404 });
 
-  const generalSans = await readFile(
-    path.join(process.cwd(), "assets", "fonts", "general-sans-500.ttf"),
+  const inter = await readFile(
+    path.join(process.cwd(), "assets", "inter-500.ttf"),
   );
-  const title = segments.length === 0 ? "An independent corner of the internet." : document.title;
+  const title = segments.length === 0 ? getPage(HOME_SLUG).heading : document.title;
   return new ImageResponse(<Card title={title} />, {
     ...SIZE,
-    fonts: [{ name: "General Sans", data: generalSans, weight: 500 }],
+    fonts: [{ name: "Inter", data: inter, weight: 500 }],
     headers: { "Cache-Control": "public, max-age=86400, s-maxage=604800" },
   });
 }

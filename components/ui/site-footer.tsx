@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { FOOTER_NAVIGATION, SITE } from "@/lib/site";
 
+import { ThemeSwitch } from "./theme-switch";
+
 const PROFILES = [
   { label: "GitHub", url: "https://github.com/0xsarwagya" },
   { label: "npm", url: "https://www.npmjs.com/~0xsarwagya" },
@@ -12,61 +14,54 @@ const PROFILES = [
 ];
 
 const MACHINE_FORMATS = [
-  { label: "llms.txt", path: "/llms.txt" },
-  { label: "Content API", path: "/api/content" },
-  { label: "RSS", path: "/feed.xml" },
+  { label: "llms.txt", url: "/llms.txt" },
+  { label: "Content API", url: "/api/content" },
+  { label: "RSS", url: "/feed.xml" },
 ];
-
-const LINK_CLASS = "inline-flex min-h-11 items-center md:min-h-8";
 
 export function SiteFooter() {
   return (
-    <footer className="site-footer night border-t border-line">
-      <div className="site-footer__inner frame">
-        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <p className="max-w-[22rem]">Everything here is temporary. Including this website.</p>
-            <a className="text-link mt-3 inline-block" href={`mailto:${SITE.person.email}`}>
-              {SITE.person.email}
-            </a>
-          </div>
-          <nav aria-label="More pages" className="lg:col-span-3">
-            <ul className="columns-2">
-              {FOOTER_NAVIGATION.map(({ label, path }) => (
-                <li key={path}>
-                  <Link href={path} className={LINK_CLASS}>
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <nav aria-label="Profiles" className="lg:col-span-2">
-            <ul>
-              {PROFILES.map(({ label, url }) => (
-                <li key={url}>
-                  <a href={url} rel="me" className={LINK_CLASS}>
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <nav aria-label="Machine formats" className="lg:col-span-2">
-            <ul>
-              {MACHINE_FORMATS.map(({ label, path }) => (
-                <li key={path}>
-                  <a href={path} className={LINK_CLASS}>
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-        <p lang="hi" className="site-footer__name">
+    <footer className="site-footer frame">
+      <p>
+        Everything here is temporary. Including this website.{" "}
+        <a className="text-link" href={`mailto:${SITE.person.email}`}>
+          {SITE.person.email}
+        </a>
+      </p>
+      <nav aria-label="More pages">
+        <ul className="site-footer__links">
+          {FOOTER_NAVIGATION.map(({ label, path }) => (
+            <li key={path}>
+              <Link href={path} className="footer-link">
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <nav aria-label="Profiles and formats">
+        <ul className="site-footer__links">
+          {PROFILES.map(({ label, url }) => (
+            <li key={url}>
+              <a href={url} rel="me" className="footer-link">
+                {label}
+              </a>
+            </li>
+          ))}
+          {MACHINE_FORMATS.map(({ label, url }) => (
+            <li key={url}>
+              <a href={url} className="footer-link">
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="site-footer__end">
+        <span lang="hi" className="site-footer__name">
           सर्वज्ञ
-        </p>
+        </span>
+        <ThemeSwitch />
       </div>
     </footer>
   );

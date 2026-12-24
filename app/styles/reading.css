@@ -1,20 +1,25 @@
 @layer components {
-  .docs {
-    display: grid;
-    gap: 3rem;
-    padding-block: clamp(3rem, 6vw, 5rem);
+  .docs__menu {
+    margin-bottom: 2.5rem;
+    padding: 0.5rem 1.25rem;
+    border-radius: 0.5rem;
+    background: var(--color-wash);
   }
 
   .docs__menu summary {
     min-height: 2.75rem;
+    align-content: center;
     cursor: pointer;
-    font-family: var(--font-display);
-    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .docs__menu ul {
+    padding-bottom: 0.75rem;
   }
 
   .docs__menu a {
     display: block;
-    padding-block: 0.375rem;
+    padding-block: 0.25rem;
     color: var(--color-stone);
   }
 
@@ -23,53 +28,25 @@
     color: var(--color-ink);
   }
 
-  .docs__menu a[aria-current] {
-    font-weight: 600;
-  }
-
-  @media (min-width: 60rem) {
-    .docs {
-      grid-template-columns: 16rem minmax(0, 1fr);
-      gap: 4rem;
-    }
-  }
-
   .prose {
-    max-width: 44rem;
     overflow-wrap: break-word;
   }
 
   .prose > * + * {
-    margin-top: 1.25em;
+    margin-top: 1.75rem;
   }
 
-  .prose > h2 {
-    margin-top: 2.25em;
-    font-size: 1.625rem;
-    line-height: 1.2;
-    letter-spacing: -0.015em;
+  .prose > :is(h2, h3) {
+    margin-top: 3.5rem;
   }
 
   .prose > h3 {
-    margin-top: 2em;
-    font-size: 1.25rem;
-    line-height: 1.3;
+    margin-top: 2.5rem;
+    font-weight: 500;
   }
 
-  .prose > h2 + *,
-  .prose > h3 + * {
-    margin-top: 0.75em;
-  }
-
-  .prose :is(p, li, blockquote, td) a:not([class]) {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-    text-underline-offset: 0.22em;
-  }
-
-  .prose a:not([class]):hover {
-    text-decoration-color: currentColor;
+  .prose > :is(h2, h3) + * {
+    margin-top: 1rem;
   }
 
   .prose > ul {
@@ -98,7 +75,7 @@
 
   .prose blockquote {
     padding-left: 1.5em;
-    border-left: 1px solid var(--color-ink);
+    border-left: 1px solid var(--color-line);
     color: var(--color-stone);
   }
 
@@ -107,23 +84,26 @@
   }
 
   .prose hr {
-    margin-block: 3em;
+    margin-block: 3.5rem;
     border-color: var(--color-line);
   }
 
   .prose code {
     font-family: var(--font-mono);
     font-size: 0.875em;
+    letter-spacing: 0;
   }
 
   .prose :not(pre) > code {
     padding: 0.125em 0.35em;
+    border-radius: 0.25rem;
     background: var(--color-wash);
   }
 
   .prose pre {
     overflow-x: auto;
     padding: 1.25rem;
+    border-radius: 0.5rem;
     background: var(--color-wash);
     font-size: 0.875rem;
     line-height: 1.6;
@@ -153,24 +133,9 @@
 
   .prose img {
     width: 100%;
+    border-radius: 0.5rem;
     height: auto;
     background: #ffffff;
     filter: grayscale(1);
-  }
-
-  .site-footer__inner {
-    padding-block: clamp(3.5rem, 8vw, 7rem) 2rem;
-  }
-
-  .site-footer__name {
-    font-family: var(--font-devanagari), sans-serif;
-    font-size: clamp(5rem, 22vw, 17rem);
-    font-weight: 500;
-    line-height: 1.25;
-  }
-
-  .site-footer a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
   }
 }

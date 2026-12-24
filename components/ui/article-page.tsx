@@ -46,9 +46,9 @@ function ArticleData({ article, collection }: { article: Article; collection: Co
 
 function ReadNext({ article }: { article: Article }) {
   return (
-    <aside className="mt-20 max-w-[44rem] border-t border-line pt-6">
-      <p className="text-stone">Next</p>
-      <Link href={article.path} className="project__title mt-2 inline-block font-display font-medium hover:underline">
+    <aside className="section">
+      <h2>Next</h2>
+      <Link href={article.path} className="text-link">
         {article.title}
       </Link>
     </aside>
@@ -81,7 +81,7 @@ export function ArticlePage({
           </p>
         }
       />
-      <div className="frame py-[clamp(3rem,7vw,6rem)]">
+      <div className="frame">
         <div className="prose">{children}</div>
         {next ? <ReadNext article={next} /> : null}
       </div>

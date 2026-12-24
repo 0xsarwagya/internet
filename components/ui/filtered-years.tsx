@@ -48,8 +48,8 @@ export function FilteredYears({
       </fieldset>
       {groupByYear(entries).map(({ year, entries: yearEntries }) => (
         <section key={year} className="section" data-year={year}>
-          <h2 className="section__heading section__aside tabular-nums">{year}</h2>
-          <ul className="entry-list section__body">
+          <h2 className="tabular-nums">{year}</h2>
+          <ul className="entry-list">
             {yearEntries.map((entry) => (
               <li key={entry.url} data-group={entry.group}>
                 <EntryRow entry={entry} />

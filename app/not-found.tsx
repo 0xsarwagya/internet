@@ -8,7 +8,7 @@ export default function NotFound() {
   return (
     <>
       <Masthead heading="Nothing here." />
-      <div className="frame py-[clamp(3rem,7vw,6rem)]">
+      <div className="frame">
         <div className="prose">
           <p>
             This address has no page. It may have moved, or it never existed. The{" "}

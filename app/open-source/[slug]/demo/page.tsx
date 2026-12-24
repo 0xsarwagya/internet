@@ -34,11 +34,14 @@ export default async function DemoPage({ params }: Props) {
   return (
     <>
       <Masthead heading={`${project.name} demo`} details={<WorkshopNav project={project} />} />
-      <div className="frame py-[clamp(3rem,7vw,6rem)]">
-        <p className="mb-10 max-w-[44rem]">
+      <div className="frame">
+        <p className="mb-10">
           This runs the published package in your browser, and says so plainly when the browser cannot
           do something.
         </p>
+        <noscript>
+          <p className="mb-10">The demo needs JavaScript, which is switched off in this browser.</p>
+        </noscript>
         <Demo />
       </div>
     </>
