@@ -22,6 +22,11 @@ const RELEASED = [
   [304, 2.2],
 ] as const;
 
+const MESSENGERS: Record<string, string> = {
+  dopamine: "dopamine",
+  norepinephrine: "norepinephrine",
+};
+
 function Messenger({ x, y, isRing }: { x: number; y: number; isRing: boolean }) {
   return isRing ? (
     <circle cx={x} cy={y} r="4" fill="none" stroke="currentColor" strokeWidth="2" />
@@ -54,7 +59,7 @@ export function Synapse({ topicId }: { topicId: string | null }) {
       className="synapse"
       data-blocked={isBlocked || undefined}
       role="img"
-      aria-label={`A synapse: messengers cross the gap to receptors, and transporters ${isBlocked ? "are blocked" : "carry them back"}`}
+      aria-label={`A synapse: ${MESSENGERS[topicId ?? ""] ?? "dopamine and norepinephrine"} cross the gap to receptors, and transporters ${isBlocked ? "are blocked" : "carry them back"}`}
     >
       <g fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M214 0v18c0 22-94 24-94 92v64h11M266 0v18c0 22 94 24 94 92v64h-11M153 174h174" />
@@ -89,11 +94,15 @@ export function Synapse({ topicId }: { topicId: string | null }) {
           <Messenger x={x} y={222} isRing={isRing(index)} />
         </g>
       ))}
+      <Messenger x={14} y={18} isRing={false} />
+      <Messenger x={14} y={44} isRing />
       <g className="synapse__labels">
+        <text x="28" y="24">dopamine</text>
+        <text x="28" y="50">norepinephrine</text>
         <text x="370" y="110">sends</text>
         <text x="370" y="178">carries back</text>
         <text x="370" y="228">the gap</text>
-        <text x="386" y="288">receives</text>
+        <text x="396" y="288">receives</text>
       </g>
     </svg>
   );

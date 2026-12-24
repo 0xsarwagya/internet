@@ -26,6 +26,10 @@ export type BrainRenderer = {
 const toward = (current: number, target: number, easing: number) =>
   current + (target - current) * easing;
 
+/** The same angle, counted from the turn nearest to the target. */
+const nearestTurn = (angle: number, target: number) =>
+  target + Math.atan2(Math.sin(angle - target), Math.cos(angle - target));
+
 /** In the overview the first two networks take turns, as they do at rest. */
 function topicLight({ layer, topicId }: Focus, index: number, seconds: number): number {
   const topic = layer.topics[index];
@@ -110,6 +114,7 @@ export async function createBrainRenderer(
     show(nextFocus) {
       focus = nextFocus;
       target = viewOf(focus);
+      brain.root.rotation.y = nearestTurn(brain.root.rotation.y, target.turn);
       renderStill();
     },
     turnBy({ turn, tilt }) {
@@ -128,6 +133,7 @@ export async function createBrainRenderer(
       brain.surfaces.forEach(({ mesh }) => mesh.geometry.dispose());
       brain.links.forEach(({ mesh }) => mesh.geometry.dispose());
       renderer.dispose();
+      renderer.forceContextLoss();
     },
   };
 }

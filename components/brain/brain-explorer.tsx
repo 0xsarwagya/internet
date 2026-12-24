@@ -18,6 +18,12 @@ import { useBrain } from "./use-brain";
 const RADIANS_PER_PIXEL = 0.008;
 const BUTTON_TURN = Math.PI / 4;
 
+const litNames = ({ layer, topicId }: Focus) =>
+  layer.topics
+    .filter(({ id }) => topicId === null || id === topicId)
+    .map(({ title }) => title)
+    .join(", ");
+
 function BrainStage({ focus, isHidden }: { focus: Focus; isHidden: boolean }) {
   const { canvasRef, rendererRef, isDrawing } = useBrain(focus);
   const lastPointer = useRef<{ x: number; y: number } | null>(null);
@@ -25,9 +31,10 @@ function BrainStage({ focus, isHidden }: { focus: Focus; isHidden: boolean }) {
 
   const handlePointerMove = (event: React.PointerEvent) => {
     if (!lastPointer.current) return;
+    const isScrolling = event.pointerType === "touch";
     turnBy({
       turn: (event.clientX - lastPointer.current.x) * RADIANS_PER_PIXEL,
-      tilt: (event.clientY - lastPointer.current.y) * RADIANS_PER_PIXEL,
+      tilt: isScrolling ? 0 : (event.clientY - lastPointer.current.y) * RADIANS_PER_PIXEL,
     });
     lastPointer.current = { x: event.clientX, y: event.clientY };
   };
@@ -47,7 +54,9 @@ function BrainStage({ focus, isHidden }: { focus: Focus; isHidden: boolean }) {
       <canvas
         ref={canvasRef}
         className="brain__canvas"
-        aria-hidden
+        role="img"
+        aria-label={`A 3D brain. Lit: ${litNames(focus)}`}
+        aria-hidden={!isDrawing}
         onPointerDown={(event) => {
           event.currentTarget.setPointerCapture(event.pointerId);
           lastPointer.current = { x: event.clientX, y: event.clientY };

@@ -47,6 +47,9 @@ export function useBrain(focus: Focus) {
       rendererRef.current = renderer;
       renderer.show(focusRef.current);
       unmount.signal.addEventListener("abort", playWhileVisible(canvas, renderer));
+      const { signal } = unmount;
+      canvas.addEventListener("webglcontextlost", () => setIsDrawing(false), { signal });
+      canvas.addEventListener("webglcontextrestored", () => setIsDrawing(true), { signal });
       setIsDrawing(true);
     };
     start().catch((error: unknown) => {

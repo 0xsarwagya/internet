@@ -48,7 +48,7 @@ const REGIONS: BrainLayer = {
       id: "cingulate",
       title: "Anterior cingulate cortex",
       role: "Notices mistakes and conflicting signals, and helps decide where effort should go.",
-      finding: "Its surface is also slightly smaller on average in children with ADHD.",
+      finding: "Part of its surface is also slightly smaller on average in children with ADHD.",
       structures: ["caudalanteriorcingulate", "rostralanteriorcingulate"],
       view: { turn: 1.75, tilt: 0.05 },
     },
@@ -106,8 +106,6 @@ const NETWORKS: BrainLayer = {
       id: "executive",
       title: "Executive control network",
       role: "Keeps a goal in mind and works through the steps.",
-      finding:
-        "How well it holds attention against wandering thoughts is one of the main questions in ADHD research.",
       structures: ["rostralmiddlefrontal", "caudalmiddlefrontal", "inferiorparietal"],
       view: { turn: 1.9, tilt: 0.25 },
     },
@@ -115,7 +113,8 @@ const NETWORKS: BrainLayer = {
       id: "salience",
       title: "Salience network",
       role: "Picks out what matters right now, and is thought to help switch between the other two.",
-      finding: "Switching between inner and outer attention is where ADHD research often looks.",
+      finding:
+        "In the same scans it was one of the networks that stood slightly less apart from the default mode network.",
       structures: ["insula", "caudalanteriorcingulate"],
       view: { turn: 2.05, tilt: 0.05 },
     },
@@ -141,7 +140,7 @@ const SYNAPSE: BrainLayer = {
       id: "norepinephrine",
       title: "Norepinephrine",
       role: "Part of alertness, and of keeping attention steady.",
-      finding: "Some ADHD medicines act mainly on this messenger rather than on dopamine.",
+      finding: "Stimulant medicines raise this one too, not only dopamine.",
       structures: [],
       view: RESTING_VIEW,
     },
@@ -162,7 +161,7 @@ export const BRAIN_MESSAGE =
   "ADHD is a difference in how spread-out brain systems develop, talk to each other and regulate behaviour. It isn’t a broken brain.";
 
 export const BRAIN_LIMITS =
-  "These are averages across thousands of people. No scan can tell whether one person has ADHD, and this drawing isn’t a scan of mine. The outlines are approximate too, because they follow an atlas of folds rather than of function.";
+  "These are averages across groups of people. No scan can tell whether one person has ADHD, and this drawing isn’t a scan of mine. The outlines are approximate too, because they follow an atlas of folds rather than of function.";
 
 export const BRAIN_SOURCES: readonly Source[] = [
   {

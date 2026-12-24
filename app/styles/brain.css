@@ -104,6 +104,13 @@
     margin-block: 0.5rem 1.5rem;
   }
 
+  .brain-limits {
+    max-width: 40rem;
+    margin-block: 1.5rem 1rem;
+    color: var(--color-stone);
+    font-size: 0.875rem;
+  }
+
   .brain-notes h3 {
     margin-top: 2rem;
   }

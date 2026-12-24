@@ -44,7 +44,6 @@ function IdeaIndex() {
 function BrainNotes() {
   return (
     <Section heading="The brain, in words">
-      <p>{BRAIN_LIMITS}</p>
       {BRAIN_LAYERS.map(({ id, title, summary, topics }) => (
         <div key={id} className="brain-notes">
           <h3>{title}</h3>
@@ -108,6 +107,7 @@ export default function NonlinearPage() {
         </h2>
         <p className="brain-message">{BRAIN_MESSAGE}</p>
         <BrainExplorer />
+        <p className="brain-limits">{BRAIN_LIMITS}</p>
         <noscript>
           <style>{".brain__controls { display: none }"}</style>
         </noscript>
