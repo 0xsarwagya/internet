@@ -1,0 +1,9 @@
+brain.bin is adapted from "Brain for Blender" by Anderson Winkler
+https://brainder.org/brain-for-blender
+
+Files used: pial_DK_ply.tar.bz2 and subcortical_ply.tar.bz2
+Changes: chose structures, simplified the surfaces, joined them into one file.
+
+The original and this adaptation are licensed under
+Creative Commons Attribution-ShareAlike 3.0 Unported
+https://creativecommons.org/licenses/by-sa/3.0/

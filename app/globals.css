@@ -1,5 +1,6 @@
 @import "tailwindcss" source("..");
 @import "./styles/layout.css";
+@import "./styles/brain.css";
 @import "./styles/desk.css";
 @import "./styles/made.css";
 @import "./styles/me.css";
