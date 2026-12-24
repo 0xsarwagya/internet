@@ -163,13 +163,13 @@ export function ClinicalReceiptStage() {
       <div className="scene scene--pair">
         <Pane title="receipt">
           {RECEIPT_EVENTS.map((event, position) => (
-            <p key={event} className="row">
+            <div key={event} className="row">
               <span>{event}</span>
-              <span className="swap">
+              <div className="swap">
                 <Show until={position === 1 ? 2 : Infinity}><span className="faint">sha-256 ok</span></Show>
                 {position === 1 ? <Show from={2}><mark>edited</mark></Show> : null}
-              </span>
-            </p>
+              </div>
+            </div>
           ))}
         </Pane>
         <div className="scene__wires">

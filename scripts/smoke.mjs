@@ -50,6 +50,7 @@ async function checkHtml({ url, title }) {
   check(html.includes('property="og:image"'), `${path}: og:image missing`);
   check(!/href="https:\/\/(eng|bakaiti|oss|me|nonlinear)\.sarwagya\.wtf/.test(html), `${path}: links an old site`);
   check(!/<a [^>]*?href="\.{1,2}\//.test(html), `${path}: has an unresolved relative link`);
+  check(!/<p[ >](?:(?!<\/p>).)*<(?:div|p|ul|table)[ >]/s.test(html.replace(/<script.*?<\/script>/gs, "")), `${path}: a paragraph holds a block`);
   checkHeadings(html, path);
   collectLinks(html, path);
   check(title.length > 0, `${path}: title missing`);

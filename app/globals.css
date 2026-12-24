@@ -110,3 +110,16 @@
     transition-duration: 1ms !important;
   }
 }
+
+@media (scripting: none) {
+  .stage__pause,
+  .code__copy,
+  .desk__pause,
+  .playing-icons__pause {
+    display: none;
+  }
+
+  .stage__beats button {
+    pointer-events: none;
+  }
+}

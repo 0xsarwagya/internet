@@ -120,7 +120,7 @@ export function NicheStage() {
             <Show from={3} className="mac__state"><span>Deploy</span><span>Sent</span></Show>
           </div>
           <Pane title="deploy.sh" className="mac__window">
-            <Show from={2}><p>niche-ask.sh --choices &quot;Deploy,Cancel&quot;</p></Show>
+            <Show from={2}><p>niche-ask.sh --choices &quot;Deploy,Cancel&quot; &quot;Deploy to production?&quot;</p></Show>
             <Show from={3} className="verdict"><p>Deploy</p></Show>
           </Pane>
         </div>

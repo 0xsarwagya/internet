@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { useIsInView } from "@/components/desk/use-wandering-attention";
 
@@ -8,6 +8,16 @@ const BEAT_MS = 2800;
 const CALM_QUERY = "(prefers-reduced-motion: reduce)";
 
 export type Beat = { title: string; detail: string };
+
+type Playback = "automatic" | "playing" | "paused";
+
+function subscribeToCalm(onChange: () => void) {
+  const query = matchMedia(CALM_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+const isCalmPreferred = () => matchMedia(CALM_QUERY).matches;
 
 const BeatContext = createContext(0);
 
@@ -23,26 +33,28 @@ export function Stage({
 }) {
   const stage = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState(beats.length - 1);
-  const [isPaused, setIsPaused] = useState(false);
+  const [playback, setPlayback] = useState<Playback>("automatic");
+  const isCalm = useSyncExternalStore(subscribeToCalm, isCalmPreferred, () => false);
+  const isPlaying = playback === "automatic" ? !isCalm : playback === "playing";
   const isInView = useIsInView(stage);
 
   useEffect(() => {
-    if (!isInView || isPaused || matchMedia(CALM_QUERY).matches) return;
+    if (!isInView || !isPlaying) return;
     const timer = setInterval(() => setCurrent((beat) => (beat + 1) % beats.length), BEAT_MS);
     return () => clearInterval(timer);
-  }, [isInView, isPaused, beats.length]);
+  }, [isInView, isPlaying, beats.length]);
 
   const holdAt = (beat: number) => {
-    setIsPaused(true);
+    setPlayback("paused");
     setCurrent(beat);
   };
 
   return (
-    <section ref={stage} className="stage" aria-labelledby="stage-heading">
+    <section ref={stage} className="stage" data-playing={isPlaying || undefined} aria-labelledby="stage-heading">
       <header className="stage__bar">
         <h2 id="stage-heading">{heading}</h2>
-        <button type="button" className="stage__pause" onClick={() => setIsPaused(!isPaused)}>
-          {isPaused ? "Play" : "Pause"}
+        <button type="button" className="stage__pause" onClick={() => setPlayback(isPlaying ? "paused" : "playing")}>
+          {isPlaying ? "Pause" : "Play"}
         </button>
       </header>
       <div className="stage__scene" aria-hidden>

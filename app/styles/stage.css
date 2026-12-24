@@ -305,7 +305,7 @@
     height: 100%;
   }
 
-  .show[data-on] .levels i {
+  .stage[data-playing] .show[data-on] .levels i {
     animation: stage-level 700ms ease-in-out infinite alternate;
   }
 
@@ -344,6 +344,12 @@
   .choices b:first-child {
     background: #f5f5f5;
     color: #111111;
+  }
+
+  @media (max-width: 47.99rem) {
+    .code-graph text {
+      font-size: 20px;
+    }
   }
 
   @media (min-width: 48rem) {
