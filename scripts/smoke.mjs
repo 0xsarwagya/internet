@@ -56,7 +56,8 @@ async function checkHtml({ url, title }) {
   check(title.length > 0, `${path}: title missing`);
 }
 
-async function checkMarkdown({ url, markdownUrl }) {
+async function checkMarkdown(listed) {
+  const { url, markdownUrl } = listed;
   const path = new URL(url).pathname;
   const twin = await (await request(new URL(markdownUrl).pathname)).text();
   const negotiated = await request(path, { headers: { Accept: "text/markdown" } });
@@ -64,7 +65,9 @@ async function checkMarkdown({ url, markdownUrl }) {
   check((await negotiated.text()) === twin, `${path}: .md and Accept differ`);
   const page = await (await request(`/api/v1/document?path=${encodeURIComponent(path)}`)).json();
   checkAgainstSchema(components.schemas.DocumentWithText, page, `${path} as JSON`);
-  check(`${page.markdown}\n` === twin, `${path}: .md and JSON differ`);
+  const { markdown, ...facts } = page;
+  check(JSON.stringify(facts) === JSON.stringify(listed), `${path}: JSON page and list differ`);
+  check(`${markdown}\n` === twin, `${path}: .md and JSON differ`);
   const prose = twin.replace(/^(`{3,}).*?^\1/gms, "");
   check((prose.match(/^# /gm) ?? []).length === 1, `${path}: Markdown needs one h1`);
   check(!/^<\/?[A-Z]/m.test(prose), `${path}: Markdown still has components`);
@@ -126,6 +129,7 @@ const FILES = [
   ["/feed.xml", "application/rss+xml"],
   ["/openapi.json", "application/json"],
   ["/api/content", "application/json"],
+  ["/api/%63ontent", "application/json"],
   ["/og", "image/png"],
   ["/og/writing", "image/png"],
   ["/icon.svg", "image/svg+xml"],
@@ -135,6 +139,7 @@ const UNKNOWN = ["/nope", "/writing/nope", "/open-source/nope/docs", "/__proto__
 const PROBLEMS = [
   { path: "/api", method: "GET", status: 404, code: "not_found" },
   { path: "/api", method: "GET", status: 404, code: "not_found", headers: { Accept: "text/markdown" } },
+  { path: "/api/Content", method: "GET", status: 404, code: "not_found" },
   { path: "/api/nope", method: "OPTIONS", status: 404, code: "not_found" },
   { path: "/api/nope", method: "GET", status: 404, code: "not_found" },
   { path: "/api/content/nope", method: "POST", status: 404, code: "not_found" },

@@ -44,7 +44,7 @@ The kinds are `page`, `essay`, `take`, `note`, `project`, `documentation` and `e
 
 ## Plain Markdown
 
-You don’t need the API to read a page. Add `.md` to its address, or ask for Markdown:
+You don’t need the API to read a page. Add `.md` to its address, or ask for Markdown. The home page is `/index.md`.
 
 ```bash
 curl https://sarwagya.wtf/writing/a-redirect-is-a-promise.md
@@ -71,7 +71,7 @@ curl -H "Accept: text/markdown" https://sarwagya.wtf/about
 
 ## Versions
 
-The version is in the address. New fields and endpoints can appear in `v1` at any time, so ignore what you don’t recognise. Removing or changing something means a new version.
+The version is in the address. New fields, kinds, error codes and endpoints can appear in `v1` at any time, so ignore what you don’t recognise. Removing or changing something means a new version.
 
 Before an old version goes away, its responses carry a [`Deprecation`](https://www.rfc-editor.org/rfc/rfc9745) header and a [`Sunset`](https://www.rfc-editor.org/rfc/rfc8594) header with the last day, at least 90 days ahead. Nothing is deprecated now. `/api/content`, without a version, returns the same as `v1`.
 
