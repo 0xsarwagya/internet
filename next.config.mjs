@@ -24,7 +24,10 @@ const nextConfig = {
       headers: [{ key: "Vary", value: "Accept" }],
     },
   ],
-  rewrites: async () => [{ source: "/:path*.md", destination: "/api/markdown/:path*" }],
+  rewrites: async () => [
+    { source: "/:path*.md", destination: "/api/markdown/:path*" },
+    { source: "/api/content", destination: "/api/v1/content" },
+  ],
 };
 
 const withMDX = createMDX({

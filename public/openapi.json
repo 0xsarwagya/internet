@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Sarwagya Singh Content API",
+    "title": "sarwagya.wtf Content API",
     "version": "1.0.0",
-    "description": "Read-only access to everything published on sarwagya.wtf: pages, essays, takes, notes, experiments and open-source documentation. It needs no key and no account.",
+    "description": "Read-only access to everything published on sarwagya.wtf: pages, essays, takes, notes, experiments and open-source documentation. It needs no key and no account. The version is in the path. A breaking change gets a new version, and the old one announces its end with Deprecation and Sunset headers at least 90 days ahead.",
     "contact": {
       "name": "Sarwagya Singh",
       "url": "https://sarwagya.wtf/contact",
@@ -27,11 +27,11 @@
     }
   ],
   "paths": {
-    "/api/content": {
+    "/api/v1/content": {
       "get": {
         "operationId": "listContent",
         "summary": "List every page",
-        "description": "Returns every public page on the site in one response, without paging. Use markdownUrl from a result to read that page.",
+        "description": "Returns every public page on the site in one response, without paging. Pass the path of a result's url to getDocument to read that page.",
         "tags": [
           "Content"
         ],
@@ -67,156 +67,72 @@
         }
       }
     },
-    "/{page}.md": {
+    "/api/v1/document": {
       "get": {
-        "operationId": "getPage",
-        "summary": "Read a top-level page",
-        "description": "Returns a top-level page such as about, work, now or contact as Markdown. The home page is index.",
+        "operationId": "getDocument",
+        "summary": "Read one page",
+        "description": "Returns one page's title, dates, addresses and full text as Markdown. Works for every page that listContent returns.",
         "tags": [
           "Content"
         ],
         "parameters": [
           {
-            "name": "page",
-            "in": "path",
+            "name": "path",
+            "in": "query",
             "required": true,
-            "description": "The page's name, as in its address.",
+            "description": "The page's path on the site, starting with a slash. The home page is a single slash.",
             "schema": {
               "type": "string",
-              "pattern": "^[a-z0-9-]+$"
+              "pattern": "^/"
             },
-            "example": "about"
+            "example": "/writing/a-redirect-is-a-promise"
           }
         ],
         "responses": {
           "200": {
-            "description": "The page as Markdown.",
+            "description": "The page.",
             "content": {
-              "text/markdown": {
+              "application/json": {
                 "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/DocumentWithText"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The path parameter is missing.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
           },
           "404": {
-            "description": "No page has this address. The body is Markdown that links to the index.",
+            "description": "No page has this path.",
             "content": {
-              "text/markdown": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/writing/{slug}.md": {
-      "get": {
-        "operationId": "getWriting",
-        "summary": "Read an essay, take or note",
-        "description": "Returns one piece of writing as Markdown, with its date.",
-        "tags": [
-          "Content"
-        ],
-        "parameters": [
-          {
-            "name": "slug",
-            "in": "path",
-            "required": true,
-            "description": "The last part of the piece's address.",
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-z0-9-]+$"
-            },
-            "example": "a-redirect-is-a-promise"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The piece as Markdown.",
-            "content": {
-              "text/markdown": {
-                "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
           },
-          "404": {
-            "description": "No page has this address. The body is Markdown that links to the index.",
-            "content": {
-              "text/markdown": {
+          "405": {
+            "description": "The method is not GET or HEAD.",
+            "headers": {
+              "Allow": {
+                "description": "The methods this address accepts.",
                 "schema": {
                   "type": "string"
                 }
               }
-            }
-          }
-        }
-      }
-    },
-    "/open-source/{project}.md": {
-      "get": {
-        "operationId": "getProject",
-        "summary": "Read about an open-source project",
-        "description": "Returns a project's landing page as Markdown: what it does and how to install it. Its documentation pages are listed by listContent with the kind documentation.",
-        "tags": [
-          "Content"
-        ],
-        "parameters": [
-          {
-            "name": "project",
-            "in": "path",
-            "required": true,
-            "description": "The project's name, as in its address.",
-            "schema": {
-              "type": "string",
-              "pattern": "^[a-z0-9-]+$"
             },
-            "example": "ghost"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The project page as Markdown.",
             "content": {
-              "text/markdown": {
+              "application/problem+json": {
                 "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No page has this address. The body is Markdown that links to the index.",
-            "content": {
-              "text/markdown": {
-                "schema": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/llms-full.txt": {
-      "get": {
-        "operationId": "getFullText",
-        "summary": "Read the whole site",
-        "description": "Returns every page in one plain-text file. It is large, so prefer single pages when you know which one you need.",
-        "tags": [
-          "Content"
-        ],
-        "responses": {
-          "200": {
-            "description": "Every page as text.",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -344,6 +260,7 @@
             "type": "string",
             "description": "A stable name for the error.",
             "enum": [
+              "missing_parameter",
               "not_found",
               "method_not_allowed"
             ]
@@ -351,6 +268,66 @@
           "resolution": {
             "type": "string",
             "description": "What to do next."
+          }
+        }
+      },
+      "DocumentWithText": {
+        "type": "object",
+        "description": "One public page with its full text.",
+        "required": [
+          "kind",
+          "title",
+          "description",
+          "url",
+          "markdownUrl",
+          "markdown"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "What sort of page it is.",
+            "enum": [
+              "page",
+              "essay",
+              "take",
+              "note",
+              "project",
+              "documentation",
+              "experiment"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "The page's title."
+          },
+          "description": {
+            "type": "string",
+            "description": "A one or two sentence summary."
+          },
+          "url": {
+            "type": "string",
+            "description": "The page's canonical address.",
+            "format": "uri"
+          },
+          "markdownUrl": {
+            "type": "string",
+            "description": "The same page as Markdown.",
+            "format": "uri"
+          },
+          "published": {
+            "type": "string",
+            "description": "The day it was first published, when recorded.",
+            "format": "date"
+          },
+          "updated": {
+            "type": "string",
+            "description": "The day it last changed, when recorded.",
+            "format": "date"
+          },
+          "markdown": {
+            "type": "string",
+            "description": "The whole page as Markdown."
           }
         }
       }

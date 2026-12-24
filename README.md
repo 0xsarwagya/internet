@@ -31,7 +31,7 @@ repository. Change it there, not here.
 ## For machines
 
 - Any page as Markdown: add `.md`, or send `Accept: text/markdown`
-- `/llms.txt`, `/llms-full.txt`, `/api/content`, `/feed.xml`, `/sitemap.xml`
+- `/llms.txt`, `/llms-full.txt`, `/api/v1/content`, `/openapi.json`, `/feed.xml`, `/sitemap.xml`
 
 ## Old addresses
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
 
 type Operation = {
@@ -11,7 +12,7 @@ type Operation = {
 
 const text = readFileSync("public/openapi.json", "utf8");
 const { paths } = JSON.parse(text) as { paths: Record<string, { get: Operation }> };
-const operations = Object.entries(paths).map(([path, { get }]) => ({ path, ...get }));
+const operations = Object.entries(paths).map(([address, { get }]) => ({ address, ...get }));
 const guide = readFileSync("content/pages/developers.mdx", "utf8");
 
 test("every operationId is unique", () =>
@@ -23,22 +24,24 @@ test("every schema reference resolves", () => {
   assert.deepEqual(names.filter((name) => !(name in components.schemas)), []);
 });
 
-for (const { path, operationId, description, parameters = [], responses } of operations) {
+for (const { address, operationId, description, parameters = [], responses } of operations) {
   test(`${operationId} is described`, () => assert.ok(description.length > 20));
 
-  test(`${operationId} declares the parameters in its address`, () =>
-    assert.deepEqual(
-      parameters.map(({ name }) => `{${name}}`),
-      path.match(/\{\w+\}/g) ?? [],
-    ));
+  test(`${operationId} has the version in its address`, () => assert.match(address, /^\/api\/v1\//));
+
+  test(`${operationId} describes its parameters`, () =>
+    assert.ok(parameters.every(({ description, schema, example }) => description && schema.type && example)));
+
+  test(`${operationId} answers with JSON`, () =>
+    assert.deepEqual(Object.keys(responses["200"]?.content ?? {}), ["application/json"]));
 
   test(`${operationId} has a schema for every response`, () =>
     assert.ok(Object.values(responses).every(({ content }) => Object.values(content)[0]?.schema)));
 
-  test(`${operationId} is in the developer guide`, () => assert.ok(guide.includes(`\`${path}\``)));
+  test(`${operationId} is in the developer guide`, () => assert.ok(guide.includes(`\`${address}`)));
 }
 
-test("the writing example exists", () => {
-  const slug = paths["/writing/{slug}.md"]?.get.parameters?.[0]?.example;
-  assert.ok(existsSync(`content/essays/${slug}.mdx`));
+test("the example page exists", () => {
+  const example = paths["/api/v1/document"]?.get.parameters?.[0]?.example ?? "";
+  assert.ok(existsSync(`content/essays/${path.basename(example)}.mdx`));
 });
