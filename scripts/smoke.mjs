@@ -76,19 +76,22 @@ async function checkUnknown(path) {
   check(markdown.headers.get("content-type")?.startsWith("text/markdown"), `${path}: 404 is not Markdown`);
 }
 
-async function checkProblem({ path, method, status, code }) {
-  const response = await request(path, { method });
+async function checkProblem({ path, method, status, code, headers }) {
+  const response = await request(path, { method, headers });
   check(response.status === status, `${method} ${path}: ${response.status}`);
   check(response.headers.get("content-type") === "application/problem+json", `${method} ${path}: wrong type`);
   check(status !== 405 || response.headers.get("allow") === "GET, HEAD", `${method} ${path}: no Allow`);
   const problem = await response.json().catch(() => ({}));
-  check(problem.code === code && problem.resolution, `${method} ${path}: not a problem body`);
+  check(problem.code === code && problem.status === status, `${method} ${path}: wrong problem`);
+  checkAgainstSchema(components.schemas.Problem, problem, `${method} ${path}`);
 }
 
 function checkAgainstSchema(schema, entry, label) {
   const { required, properties } = schema;
   check(required.every((key) => key in entry), `${label}: lacks a required field`);
   check(Object.keys(entry).every((key) => key in properties), `${label}: has a field the OpenAPI file lacks`);
+  const days = [entry.published, entry.updated].filter((day) => day !== undefined);
+  check(days.every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day)), `${label}: a date is not YYYY-MM-DD`);
   check(!entry.kind || properties.kind.enum.includes(entry.kind), `${label}: unknown kind ${entry.kind}`);
 }
 
@@ -127,9 +130,12 @@ const UNKNOWN = ["/nope", "/writing/nope", "/open-source/nope/docs", "/__proto__
 
 const PROBLEMS = [
   { path: "/api", method: "GET", status: 404, code: "not_found" },
+  { path: "/api", method: "GET", status: 404, code: "not_found", headers: { Accept: "text/markdown" } },
+  { path: "/api/nope", method: "OPTIONS", status: 404, code: "not_found" },
   { path: "/api/nope", method: "GET", status: 404, code: "not_found" },
   { path: "/api/content/nope", method: "POST", status: 404, code: "not_found" },
   { path: "/api/content", method: "POST", status: 405, code: "method_not_allowed" },
+  { path: "/api/%63ontent", method: "POST", status: 405, code: "method_not_allowed" },
   { path: "/api/content", method: "DELETE", status: 405, code: "method_not_allowed" },
 ];
 
@@ -137,6 +143,7 @@ const contentList = await (await request("/api/content")).json();
 const { documents } = contentList;
 const { paths, components } = await (await request("/openapi.json")).json();
 checkAgainstSchema(components.schemas.ContentList, contentList, "content API");
+check(contentList.total === documents.length, "content API: total is not the number of documents");
 for (const document of documents) checkAgainstSchema(components.schemas.Document, document, document.url);
 const sitemap = await (await request("/sitemap.xml")).text();
 const listed = [...sitemap.matchAll(/<loc>([^<]+)/g)].map(([, url]) => url.replace(/\/$/, ""));
