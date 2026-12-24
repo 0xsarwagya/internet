@@ -36,6 +36,8 @@ function personRef(person: PersonEntity): JsonLdData {
     "@id": personId(person),
     name: person.name,
     url: person.url,
+    jobTitle: person.jobTitle,
+    description: person.description,
   };
 }
 
@@ -46,13 +48,9 @@ export function personJsonLd(
 ): JsonLdData {
   return {
     "@context": "https://schema.org",
-    "@type": "Person",
-    "@id": personId(person),
-    name: person.name,
+    ...personRef(person),
     alternateName: person.alternateName,
-    url: person.url,
     email: person.email,
-    jobTitle: person.jobTitle,
     sameAs: person.sameAs,
     ...extras,
   };

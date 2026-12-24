@@ -6,6 +6,7 @@ export type PersonEntity = {
   url: string;
   email: string;
   jobTitle: string;
+  description: string;
   /** Other profiles and sites belonging to the same person. */
   sameAs: string[];
 };
