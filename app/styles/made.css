@@ -1,11 +1,5 @@
 @layer components {
   .made {
-    --tile: #171717;
-    --tile-mark: #f5f5f5;
-    --tile-edge: #303030;
-    --glide: cubic-bezier(0.77, 0, 0.175, 1);
-    --settle: cubic-bezier(0.23, 1, 0.32, 1);
-
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2.25rem 1.25rem;
@@ -38,8 +32,15 @@
     inset: 0;
   }
 
-  .made__icon {
+  .icon-tile {
+    --tile: #171717;
+    --tile-mark: #f5f5f5;
+    --tile-edge: #303030;
+    --glide: cubic-bezier(0.77, 0, 0.175, 1);
+    --settle: cubic-bezier(0.23, 1, 0.32, 1);
+
     display: block;
+    flex: none;
     width: 5rem;
     height: 5rem;
     border-radius: 1.25rem;
@@ -50,13 +51,39 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .made__item:hover .made__icon {
+    .made__item:hover .icon-tile,
+    .project:hover .icon-tile {
       transform: translateY(-3px) scale(1.04);
     }
   }
 
-  .made__link:active .made__icon {
+  .made__link:active .icon-tile {
     transform: scale(0.97);
+  }
+
+  .icon-tile__logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: currentColor;
+    mask: center / contain no-repeat;
+  }
+
+  .icon-tile--initial {
+    display: grid;
+    place-items: center;
+    font-weight: 560;
+  }
+
+  .project .icon-tile,
+  .history .icon-tile {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.75rem;
+  }
+
+  .history .icon-tile:not(.icon-tile--initial) {
+    padding: 0.5rem;
   }
 
   .made__tagline {
@@ -68,12 +95,12 @@
     color: var(--color-stone);
   }
 
-  .made__pause {
+  .playing-icons__pause {
     margin-top: 1.5rem;
   }
 
   @media (scripting: none), (prefers-reduced-motion: reduce) {
-    .made__pause {
+    .playing-icons__pause {
       display: none;
     }
   }
@@ -126,7 +153,7 @@
   .mark__said { transform-origin: 0 100%; }
   .mark__reply { fill: #8f8f8f; transform-origin: 100% 100%; }
 
-  .made[data-playing] {
+  .playing-icons[data-playing] {
     .mark__ring { animation-name: mark-ripple; animation-duration: 3s; animation-timing-function: var(--settle); }
     .mark__node { animation-name: mark-node; animation-duration: 3.6s; }
     .mark__node:nth-of-type(2) { animation-delay: 0.4s; }
@@ -154,6 +181,9 @@
     .mark__output { animation-name: mark-node; animation-duration: 3s; }
     .mark__output:nth-of-type(3) { animation-delay: 0.25s; }
     .mark__output:nth-of-type(4) { animation-delay: 0.5s; }
+    .mark__typing { animation: mark-typing 1.6s ease-in-out infinite; }
+    .mark__typing:nth-of-type(2) { animation-delay: 0.18s; }
+    .mark__typing:nth-of-type(3) { animation-delay: 0.36s; }
     .mark__refresh { animation-name: mark-refresh; animation-duration: 3.6s; }
   }
 
@@ -253,6 +283,11 @@
   @keyframes mark-agree-other {
     0%, 10%, 90%, 100% { transform: none; }
     40%, 60% { transform: translateX(-8px); }
+  }
+
+  @keyframes mark-typing {
+    0%, 55%, 100% { transform: none; }
+    25% { transform: translateY(-5px); }
   }
 
   @keyframes mark-refresh {

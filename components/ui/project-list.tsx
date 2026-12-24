@@ -1,3 +1,4 @@
+import { IconTile } from "@/components/made/icon-tile";
 import type { Project } from "@/lib/projects";
 
 import { SiteLink } from "./site-link";
@@ -16,6 +17,8 @@ function projectFacts(project: Project, downloads: DownloadsByPackage): string[]
 function ProjectRow({ project, downloads }: { project: Project; downloads: DownloadsByPackage }) {
   return (
     <article className="project">
+      <IconTile slug={project.slug} title={project.title} />
+      <div>
       <h3 className="project__title">
         <SiteLink href={project.url}>{project.title}</SiteLink>
       </h3>
@@ -32,6 +35,7 @@ function ProjectRow({ project, downloads }: { project: Project; downloads: Downl
           </li>
         ) : null}
       </ul>
+      </div>
     </article>
   );
 }

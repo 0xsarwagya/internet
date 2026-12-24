@@ -1,8 +1,8 @@
 import Link from "next/link";
 
 import { LifeDesk } from "@/components/desk/life-desk";
-import { MadeGrid } from "@/components/made/made-grid";
 import { MadeTile } from "@/components/made/made-tile";
+import { PlayingIcons } from "@/components/made/playing-icons";
 import { EntryList } from "@/components/ui/entry-list";
 import { LogoLink } from "@/components/ui/logo-link";
 import { Section } from "@/components/ui/section";
@@ -47,11 +47,13 @@ export default function HomePage() {
         </div>
         <LifeDesk />
         <Section heading="Things I’ve made" aside={<MoreLink href="/open-source">Open source in detail</MoreLink>}>
-          <MadeGrid>
-            {getEverythingMade().map((thing) => (
-              <MadeTile key={thing.slug} thing={thing} />
-            ))}
-          </MadeGrid>
+          <PlayingIcons>
+            <ul className="made">
+              {getEverythingMade().map((thing) => (
+                <MadeTile key={thing.slug} thing={thing} />
+              ))}
+            </ul>
+          </PlayingIcons>
         </Section>
         <Section heading="Career" aside={<MoreLink href="/work">The full history</MoreLink>}>
           <div className="prose">

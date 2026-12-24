@@ -1,3 +1,4 @@
+import { PlayingIcons } from "@/components/made/playing-icons";
 import { Masthead } from "@/components/ui/masthead";
 import { PageBody, pageMetadata } from "@/components/ui/page-body";
 import { ProjectList } from "@/components/ui/project-list";
@@ -16,7 +17,9 @@ export default async function OpenSourcePage() {
       <div className="frame">
         <PageBody slug="open-source" />
         <Section heading="Projects">
-          <ProjectList projects={projects} downloads={downloads} />
+          <PlayingIcons>
+            <ProjectList projects={projects} downloads={downloads} />
+          </PlayingIcons>
         </Section>
       </div>
     </>

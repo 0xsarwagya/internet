@@ -1,3 +1,4 @@
+import { PlayingIcons } from "@/components/made/playing-icons";
 import { Masthead } from "@/components/ui/masthead";
 import { PageBody, pageMetadata } from "@/components/ui/page-body";
 import { ProjectList } from "@/components/ui/project-list";
@@ -16,7 +17,9 @@ export default function ExperimentsPage() {
       <div className="frame">
         <PageBody slug="experiments" />
         <Section heading="Running">
-          <ProjectList projects={running} />
+          <PlayingIcons>
+            <ProjectList projects={running} />
+          </PlayingIcons>
         </Section>
         <Section heading="Stopped">
           <ProjectList projects={stopped} />
