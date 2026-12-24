@@ -5,17 +5,17 @@ import { useRef, useState } from "react";
 import {
   bridgesFrom,
   CONNECTIONS,
-  connectionMiddle,
   connectionPath,
   IDEAS,
   isConnectedTo,
+  placeBridgeLabels,
   type Idea,
   type Position,
 } from "@/lib/nonlinear";
 
 import { useStrands } from "./use-strands";
 
-const EDGE_MARGIN = 0.03;
+const EDGE_MARGIN = 0.06;
 const KEYBOARD_STEP = 0.02;
 
 const ARROW_MOVES: Record<string, Position> = {
@@ -106,50 +106,44 @@ function IdeaHandle({
 }
 
 function BridgeLabels({ ideas, selectedId }: { ideas: readonly Idea[]; selectedId: string }) {
-  const ideaById = new Map(ideas.map((idea) => [idea.id, idea]));
-  return CONNECTIONS.filter((connection) => isConnectedTo(connection, selectedId)).map(
-    ({ from, to, through, curl }) => {
-      const start = ideaById.get(from);
-      const end = ideaById.get(to);
-      if (!start || !end) return null;
-      return (
-        <span
-          key={`${from}-${to}`}
-          className="idea-graph__bridge"
-          style={placeAt(connectionMiddle(start, end, curl))}
-          aria-hidden
-        >
-          {through}
-        </span>
-      );
-    },
-  );
+  return placeBridgeLabels(ideas, selectedId).map(({ x, y, text }) => (
+    <span key={text} className="idea-graph__bridge" style={placeAt({ x, y })} aria-hidden>
+      {text}
+    </span>
+  ));
 }
 
 function SelectedNote({ idea, onSelect }: { idea?: Idea; onSelect: (ideaId: string) => void }) {
-  if (!idea) {
-    return (
-      <p>
-        Every line is something two interests share. What I build is on the left, what I wander
-        through is on the right. Choose one to see where it leads, or drag it around.
-      </p>
-    );
-  }
+  const noteRef = useRef<HTMLParagraphElement>(null);
+
+  const walkTo = (ideaId: string) => {
+    onSelect(ideaId);
+    noteRef.current?.focus({ preventScroll: true });
+  };
+
   return (
-    <>
-      <p aria-live="polite">
-        <strong className="font-display font-medium">{idea.title}.</strong> {idea.note}
+    <div>
+      <p ref={noteRef} tabIndex={-1} aria-live="polite">
+        {idea ? (
+          <>
+            <strong className="font-display font-medium">{idea.title}.</strong> {idea.note}
+          </>
+        ) : (
+          "Every line is something two interests share. Mostly, what I build is on the left and what I wander through is on the right. Choose an interest to see where it leads. Drag it, or move it with the arrow keys."
+        )}
       </p>
-      <ul className="idea-graph__bridges">
-        {bridgesFrom(idea.id).map(({ idea: neighbour, through }) => (
-          <li key={neighbour.id}>
-            <button type="button" onClick={() => onSelect(neighbour.id)}>
-              <span className="text-link">{neighbour.label}</span> through {through}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </>
+      {idea ? (
+        <ul className="idea-graph__bridges">
+          {bridgesFrom(idea.id).map(({ idea: neighbour, through }) => (
+            <li key={neighbour.id}>
+              <button type="button" onClick={() => walkTo(neighbour.id)}>
+                <span className="text-link">{neighbour.label}</span> through {through}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }
 
@@ -190,11 +184,9 @@ export function IdeaGraph() {
       </div>
       <div className="idea-graph__note">
         <noscript>
-          <style>{".idea-graph__note > :not(noscript) { display: none }"}</style>
+          <style>{".idea-graph__note { display: none }"}</style>
         </noscript>
-        <div>
-          <SelectedNote idea={ideas.find(({ id }) => id === selectedId)} onSelect={setSelectedId} />
-        </div>
+        <SelectedNote idea={ideas.find(({ id }) => id === selectedId)} onSelect={setSelectedId} />
         <button type="button" className="text-link min-h-11 shrink-0" onClick={reset}>
           Put everything back
         </button>

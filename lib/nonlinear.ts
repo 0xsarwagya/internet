@@ -50,7 +50,7 @@ export const IDEAS: readonly Idea[] = [
   },
   {
     id: "security",
-    label: "open source & security",
+    label: "open source",
     title: "Open source, security and Web3",
     x: 0.25,
     y: 0.1,
@@ -66,7 +66,7 @@ export const IDEAS: readonly Idea[] = [
   },
   {
     id: "culture",
-    label: "Indian art & culture",
+    label: "Indian culture",
     title: "Indian art and culture",
     x: 0.84,
     y: 0.36,
@@ -82,7 +82,7 @@ export const IDEAS: readonly Idea[] = [
   },
   {
     id: "history",
-    label: "history & philosophy",
+    label: "history",
     title: "History, philosophy and curiosity",
     x: 0.89,
     y: 0.1,
@@ -101,7 +101,7 @@ export const IDEAS: readonly Idea[] = [
     label: "cultures",
     title: "Cultures and anthropology",
     x: 0.7,
-    y: 0.23,
+    y: 0.25,
     note: "Customs, beliefs, food and social norms. How people elsewhere live, and what they take for granted.",
   },
   {
@@ -128,7 +128,7 @@ export const CONNECTIONS: readonly Connection[] = [
   { from: "software", to: "ai", through: "coding agents", curl: -0.08 },
   { from: "software", to: "security", through: "developer tools", curl: 0.08 },
   { from: "software", to: "health", through: "FHIR", curl: -0.08 },
-  { from: "software", to: "games", through: "systems with rules", curl: 0.08 },
+  { from: "software", to: "games", through: "game mechanics", curl: 0.08 },
   { from: "hardware", to: "health", through: "wearables", curl: -0.08 },
   { from: "hardware", to: "ai", through: "robotics", curl: 0.08 },
   { from: "startups", to: "ai", through: "AI-native products", curl: -0.08 },
@@ -143,7 +143,7 @@ export const CONNECTIONS: readonly Connection[] = [
   { from: "health", to: "making", through: "journaling", curl: 0.08 },
   { from: "culture", to: "history", through: "Bihar’s past", curl: -0.08 },
   { from: "culture", to: "cultures", through: "traditions", curl: 0.08 },
-  { from: "history", to: "cultures", through: "how societies work", curl: -0.08 },
+  { from: "history", to: "cultures", through: "social history", curl: -0.08 },
   { from: "cultures", to: "travel", through: "local food", curl: 0.08 },
   { from: "cultures", to: "languages", through: "identity", curl: -0.08 },
   { from: "travel", to: "languages", through: "accents", curl: 0.08 },
@@ -173,8 +173,10 @@ export const describeBridges = (ideaId: string) =>
     .map(({ idea, through }) => `${idea.label} through ${through}`)
     .join(", ")}.`;
 
-/** The same curve strands.wgsl draws, as an SVG path. */
-export function connectionPath(from: Position, to: Position, curl: number): string {
+type Curve = readonly [Position, Position, Position, Position];
+
+/** The same curve strands.wgsl draws. */
+function curveBetween(from: Position, to: Position, curl: number): Curve {
   const run = to.x - from.x;
   const rise = to.y - from.y;
   const leave = { x: from.x + run * 0.25 - rise * curl, y: from.y + rise * 0.25 + run * curl };
@@ -182,11 +184,71 @@ export function connectionPath(from: Position, to: Position, curl: number): stri
     x: from.x + run * 0.75 - rise * curl * 0.6,
     y: from.y + rise * 0.75 + run * curl * 0.6,
   };
-  return `M ${from.x} ${from.y} C ${leave.x} ${leave.y}, ${arrive.x} ${arrive.y}, ${to.x} ${to.y}`;
+  return [from, leave, arrive, to];
 }
 
-/** Where the curve is halfway along. */
-export const connectionMiddle = (from: Position, to: Position, curl: number): Position => ({
-  x: (from.x + to.x) / 2 - (to.y - from.y) * curl * 0.6,
-  y: (from.y + to.y) / 2 + (to.x - from.x) * curl * 0.6,
-});
+export function connectionPath(from: Position, to: Position, curl: number): string {
+  const [start, leave, arrive, end] = curveBetween(from, to, curl);
+  return `M ${start.x} ${start.y} C ${leave.x} ${leave.y}, ${arrive.x} ${arrive.y}, ${end.x} ${end.y}`;
+}
+
+function pointOn(curve: Curve, along: number): Position {
+  const rest = 1 - along;
+  const weights = [rest ** 3, 3 * rest ** 2 * along, 3 * rest * along ** 2, along ** 3];
+  return curve.reduce(
+    (sum, { x, y }, index) => ({
+      x: sum.x + x * (weights[index] ?? 0),
+      y: sum.y + y * (weights[index] ?? 0),
+    }),
+    { x: 0, y: 0 },
+  );
+}
+
+/** Label sizes as a share of the narrowest graph that shows them, 904 by 508 pixels. */
+const LABEL = { letterWidth: 0.0072, padding: 0.0135, height: 0.038, dropBelowDot: 0.042 };
+
+const ALONG_THE_LINE = [0.5, 0.42, 0.58, 0.35, 0.65, 0.28, 0.72, 0.22, 0.78];
+
+export type PlacedLabel = Position & { text: string };
+
+const labelWidth = (text: string) => text.length * LABEL.letterWidth + LABEL.padding;
+
+export const areLabelsTouching = (first: PlacedLabel, second: PlacedLabel) =>
+  Math.abs(first.x - second.x) < (labelWidth(first.text) + labelWidth(second.text)) / 2 &&
+  Math.abs(first.y - second.y) < LABEL.height;
+
+/** The space a name and its dot take up. */
+export const nameLabels = (ideas: readonly Idea[]): PlacedLabel[] =>
+  ideas.flatMap(({ x, y, label }) => [
+    { x, y, text: "" },
+    { x, y: y + LABEL.dropBelowDot, text: label },
+  ]);
+
+type Line = { start: Idea; end: Idea; through: string; curl: number };
+
+const lengthOf = ({ start, end }: Line) => Math.hypot(end.x - start.x, end.y - start.y);
+
+function linesFrom(ideas: readonly Idea[], selectedId: string): Line[] {
+  const ideaById = new Map(ideas.map((idea) => [idea.id, idea]));
+  return CONNECTIONS.filter((connection) => isConnectedTo(connection, selectedId)).flatMap(
+    ({ from, to, through, curl }) => {
+      const start = ideaById.get(from);
+      const end = ideaById.get(to);
+      return start && end ? [{ start, end, through, curl }] : [];
+    },
+  );
+}
+
+/** Slides each bridge along its line until it covers nothing. Short lines have the least room, so they go first. */
+export function placeBridgeLabels(ideas: readonly Idea[], selectedId: string): PlacedLabel[] {
+  const taken = nameLabels(ideas);
+  const lines = linesFrom(ideas, selectedId).sort((first, second) => lengthOf(first) - lengthOf(second));
+  return lines.flatMap(({ start, end, through, curl }) => {
+    const curve = curveBetween(start, end, curl);
+    const spots = ALONG_THE_LINE.map((along) => ({ ...pointOn(curve, along), text: through }));
+    const free = spots.find((spot) => !taken.some((label) => areLabelsTouching(spot, label)));
+    if (!free) return [];
+    taken.push(free);
+    return [free];
+  });
+}

@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { bridgesFrom, CONNECTIONS, describeBridges, IDEAS } from "../lib/nonlinear.ts";
+import {
+  areLabelsTouching,
+  bridgesFrom,
+  CONNECTIONS,
+  describeBridges,
+  IDEAS,
+  nameLabels,
+  placeBridgeLabels,
+} from "../lib/nonlinear.ts";
 
 const ideaIds = new Set(IDEAS.map(({ id }) => id));
 
@@ -31,4 +39,23 @@ test("every interest can be reached from any other", () => {
 
 test("a description names the neighbour and the bridge", () => {
   assert.match(describeBridges("hardware"), /health tech through wearables/);
+});
+
+test("every selection labels all of its lines", () => {
+  const unlabelled = IDEAS.filter(
+    ({ id }) => placeBridgeLabels(IDEAS, id).length !== bridgesFrom(id).length,
+  );
+  assert.deepEqual(unlabelled.map(({ id }) => id), []);
+});
+
+test("no line label covers a name, a dot or another label", () => {
+  const collisions = IDEAS.flatMap(({ id }) => {
+    const bridges = placeBridgeLabels(IDEAS, id);
+    return bridges.filter((bridge) =>
+      [...nameLabels(IDEAS), ...bridges].some(
+        (label) => label !== bridge && areLabelsTouching(label, bridge),
+      ),
+    );
+  });
+  assert.deepEqual(collisions, []);
 });

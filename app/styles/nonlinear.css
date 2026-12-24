@@ -21,11 +21,15 @@
 
   .idea-graph__note {
     display: flex;
-    min-height: 11rem;
+    min-height: 14rem;
     align-items: flex-start;
     justify-content: space-between;
     gap: 1.5rem;
     margin-top: 1.5rem;
+  }
+
+  .idea-graph__note p:focus {
+    outline: none;
   }
 
   .idea-graph__note p {
@@ -35,7 +39,7 @@
 
   .idea-graph__bridges {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
     column-gap: 1.5rem;
     margin-top: 0.75rem;
   }
@@ -101,6 +105,12 @@
     white-space: nowrap;
   }
 
+  @media (max-width: 63.99rem) {
+    .idea-graph__bridge {
+      display: none;
+    }
+  }
+
   @media (max-width: 47.99rem) {
     .idea-graph {
       aspect-ratio: 4 / 5;
@@ -109,11 +119,12 @@
     .idea-graph__note {
       flex-direction: column;
       gap: 0.5rem;
-      min-height: 21rem;
+      min-height: 13rem;
     }
 
-    .idea-graph__bridge {
-      display: none;
+    .idea-graph__bridges {
+      grid-template-columns: 1fr 1fr;
+      font-size: 0.875rem;
     }
 
     .idea__label {
