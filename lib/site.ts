@@ -7,7 +7,7 @@ export const SITE: SiteIdentity = {
   titleDefault: "Sarwagya Singh: engineer, writer and builder",
   titleTemplate: "%s | Sarwagya Singh",
   description:
-    "Products, engineering, open source, experiments, research and writing by Sarwagya Singh, a software engineer from Bihar living in Ludwigsburg, Germany.",
+    "Products, engineering, open source, experiments, research and writing by Sarwagya Singh, an Indian full stack engineer from Muzaffarpur living in Ludwigsburg, Germany.",
   locale: "en_US",
   person: SARWAGYA,
   twitterHandle: "@0xsarwagya",

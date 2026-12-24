@@ -3,7 +3,7 @@ type Period = { dates: string };
 export type Role = Period & { role: string; organisation: string };
 
 export const ROLES: readonly Role[] = [
-  { role: "Software Engineer", organisation: "Actimi", dates: "Sep 2025 to now" },
+  { role: "Full Stack Engineer", organisation: "Actimi", dates: "Sep 2025 to now" },
   { role: "Co-founder", organisation: "Vestcodes", dates: "Jul 2025 to now" },
   { role: "Cybersecurity Research Assistant", organisation: "Fraunhofer-Gesellschaft", dates: "Mar 2025 to Aug 2025" },
   { role: "Summer Intern", organisation: "Airbus", dates: "Mar 2025 to Jun 2025" },

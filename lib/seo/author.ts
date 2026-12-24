@@ -5,7 +5,7 @@ export const SARWAGYA: PersonEntity = {
   alternateName: ["Sarwagya", "0xsarwagya"],
   url: "https://sarwagya.wtf",
   email: "hello@sarwagya.wtf",
-  jobTitle: "Software Engineer",
+  jobTitle: "Full Stack Engineer",
   sameAs: [
     "https://www.wikidata.org/wiki/Q140451622",
     "https://www.vestcodes.com",

@@ -1,3 +1,4 @@
+import { COUNTRIES, CURRENT_PLACE } from "@/content/places";
 import { readFileSync } from "node:fs";
 
 import matter from "gray-matter";
@@ -63,9 +64,18 @@ const ideaList = () =>
     }),
   ].join("\n");
 
+function whereaboutsList(): string {
+  const { city, country } = CURRENT_PLACE;
+  const countryNames = COUNTRIES.map(({ name }) => name).join(", ");
+  return [
+    `- Currently in: ${city}, ${country.name}`,
+    `- ${COUNTRIES.length} countries: ${countryNames}`,
+  ].join("\n");
+}
+
 /** What a page's template adds below its text. */
 const PAGE_LISTINGS: Record<string, () => string> = {
-  [HOME_SLUG]: sectionList,
+  [HOME_SLUG]: () => `${whereaboutsList()}\n\n${sectionList()}`,
   work: experienceList,
   "open-source": () => entryList(["open-source"]),
   experiments: () => entryList(["experiment"]),
