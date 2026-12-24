@@ -6,7 +6,7 @@ order: 2
 
 ## Keys
 
-An API key for a weather provider is stored in the macOS Keychain. It is never written to the config file, to preferences or to logs, and it goes out with each request to the address in that provider’s config. Add a key only for a provider you trust.
+An API key for a weather provider is stored in the macOS Keychain. It is never written to the config file, to preferences or to logs, and it goes out with each request to the address in that provider’s config. If that address redirects, a key sent as a header follows the redirect. Add a key only for a provider you trust.
 
 ## Weather configs are not trusted
 

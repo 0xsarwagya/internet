@@ -48,8 +48,8 @@ Without a certificate, every build has a new signature, so macOS asks again afte
 
 1. In Keychain Access, open **Certificate Assistant**, then **Create a Certificate**.
 2. Name it `Niche Dev`. Choose **Self Signed Root** and **Code Signing**.
-3. Build with it, then copy `Niche.app` from the build products to `/Applications`:
+3. Build with it, then copy `Niche.app` from `build/Build/Products/Release` to `/Applications`:
 
 ```sh
-xcodebuild build -scheme Niche -configuration Release -destination 'platform=macOS' CODE_SIGN_IDENTITY="Niche Dev" CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
+xcodebuild build -scheme Niche -configuration Release -derivedDataPath build -destination 'platform=macOS' CODE_SIGN_IDENTITY="Niche Dev" CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
 ```
