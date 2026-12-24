@@ -135,33 +135,14 @@
 
   .whereabouts {
     display: grid;
-    gap: 1.75rem 3rem;
-  }
-
-  .whereabouts__label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+    gap: 1.25rem 3rem;
     color: var(--color-stone);
-  }
-
-  .whereabouts__label .flag {
-    width: 1.125rem;
-    height: 1.125rem;
-  }
-
-  .whereabouts__label strong {
-    color: var(--color-ink);
-    font-weight: 560;
+    font-size: 0.875rem;
+    line-height: 1.6;
   }
 
   .whereabouts__place {
-    margin-top: 0.25rem;
     color: var(--color-ink);
-    font-size: 1.375rem;
-    font-weight: 560;
-    line-height: 1.4;
-    letter-spacing: -0.03em;
   }
 
   .whereabouts__countries {
@@ -172,8 +153,8 @@
   }
 
   .flag {
-    width: 1.875rem;
-    height: 1.875rem;
+    width: 1.5rem;
+    height: 1.5rem;
     border-radius: 50%;
     outline: 1px solid var(--color-line);
   }
