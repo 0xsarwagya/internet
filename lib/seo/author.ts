@@ -6,6 +6,8 @@ export const SARWAGYA: PersonEntity = {
   url: "https://sarwagya.wtf",
   email: "hello@sarwagya.wtf",
   jobTitle: "Full Stack Engineer",
+  description:
+    "Indian full stack engineer in Ludwigsburg, Germany, who works at Actimi, co-founded Vestcodes and maintains open-source software.",
   sameAs: [
     "https://www.wikidata.org/wiki/Q140451622",
     "https://www.vestcodes.com",
