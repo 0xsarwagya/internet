@@ -15,6 +15,13 @@ export const VENTURES = [
     url: "https://www.vestcodes.com",
   },
   {
+    slug: "bizzuna",
+    title: "Bizzuna",
+    kind: "Side hustle",
+    tagline: "GST invoices on WhatsApp, for traders in Bihar.",
+    url: "https://bizzuna.com",
+  },
+  {
     slug: "esportzvio",
     title: "Esportzvio",
     kind: "Startup, sold",
@@ -34,6 +41,7 @@ export const VENTURES = [
 export const SHELF_ORDER: readonly string[] = [
   "fyrmira",
   "ghost",
+  "bizzuna",
   "vestcodes",
   "niche",
   "ontoly",
