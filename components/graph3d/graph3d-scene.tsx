@@ -232,7 +232,7 @@ export function Graph3DScene({
   edges = [],
   layout = "layers",
   height = 520,
-  autoRotate = true,
+  autoRotate = false,
   caption,
 }: Graph3DProps) {
   const theme = useThemeColors();
@@ -276,8 +276,6 @@ export function Graph3DScene({
         className="mt-6 w-full overflow-hidden rounded-sm"
         style={{
           height,
-          background:
-            "radial-gradient(ellipse at center, color-mix(in oklab, var(--color-ink) 3%, transparent) 0%, transparent 70%)",
         }}
       >
         <Canvas

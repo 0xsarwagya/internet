@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 
+import { describeGraph } from "@/lib/graph-in-words";
+
 import type { Graph3DProps } from "./types";
 
 export type {
@@ -28,5 +30,25 @@ const Graph3DScene: ComponentType<Graph3DProps> = dynamic(
 );
 
 export function Graph3D(props: Graph3DProps) {
-  return <Graph3DScene {...props} />;
+  return (
+    <figure>
+      <noscript>
+        <style>{".graph3d__scene { display: none }"}</style>
+      </noscript>
+      <div className="graph3d__scene">
+        <Graph3DScene {...props} />
+      </div>
+      <details>
+        <summary className="footer-link">The diagram in words</summary>
+        <ul>
+          {describeGraph(props).map(({ label, text }) => (
+            <li key={label}>
+              <strong>{label}</strong>
+              {text ? `: ${text}` : null}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </figure>
+  );
 }

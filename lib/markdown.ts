@@ -1,4 +1,5 @@
 import type { Root, RootContent } from "mdast";
+import type { Graph3DProps } from "@/components/graph3d/types";
 import type { MdxJsxAttribute, MdxJsxFlowElement } from "mdast-util-mdx-jsx";
 import remarkGfm from "remark-gfm";
 import remarkMdx from "remark-mdx";
@@ -7,6 +8,8 @@ import remarkStringify from "remark-stringify";
 import { unified } from "unified";
 import { VFile } from "vfile";
 
+import { describeGraph } from "./graph-in-words";
+import { readLiteral } from "./literal";
 import remarkSite from "./remark-site.mjs";
 import { SITE } from "./site";
 
@@ -46,6 +49,37 @@ function linkList(links: Record<string, string>): FlowNode {
   };
 }
 
+function dataAttribute(element: MdxJsxFlowElement, name: string): unknown {
+  const attribute = element.attributes.find(
+    (candidate) => candidate.type === "mdxJsxAttribute" && candidate.name === name,
+  );
+  if (!attribute?.value || typeof attribute.value === "string") return undefined;
+  const statement = attribute.value.data?.estree?.body[0];
+  if (statement?.type !== "ExpressionStatement") throw new Error(`Cannot read ${name}`);
+  return readLiteral(statement.expression);
+}
+
+function graphList(element: MdxJsxFlowElement): FlowNode {
+  const nodes = dataAttribute(element, "nodes") as Graph3DProps["nodes"];
+  const edges = dataAttribute(element, "edges") as Graph3DProps["edges"];
+  return {
+    type: "list",
+    spread: false,
+    children: describeGraph({ nodes, edges }).map(({ label, text }) => ({
+      type: "listItem",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            { type: "strong", children: [{ type: "text", value: label }] },
+            { type: "text", value: text && `: ${text}` },
+          ],
+        },
+      ],
+    })),
+  };
+}
+
 /** What each documentation component says once it is plain Markdown. */
 function plainNodesOf(element: MdxJsxFlowElement): FlowNode[] {
   const attributes = attributesOf(element);
@@ -59,7 +93,7 @@ function plainNodesOf(element: MdxJsxFlowElement): FlowNode[] {
     case "CompatibilityMatrix":
       return [{ type: "code", lang: "js", value: attributes.rows ?? "" }];
     case "Graph3D":
-      return [];
+      return [graphList(element)];
     default:
       return element.children;
   }

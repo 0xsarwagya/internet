@@ -1,9 +1,9 @@
 import type { Graph3DNodeKind } from "./types";
 
 export const PAPER = "#ffffff";
-export const INK = "#0a0a0a";
-export const STONE = "#888888";
-export const RUST = "#0a0a0a";
+export const INK = "#171717";
+export const STONE = "#6b6b6b";
+export const RUST = "#171717";
 
 export const KIND_SIZE: Record<Graph3DNodeKind, number> = {
   primary: 0.32,
