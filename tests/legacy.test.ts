@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { modernHref } from "../lib/legacy.mjs";
+import { resolveWorkshopHref } from "../lib/workshop-links.mjs";
+
+const MOVED: [string, string][] = [
+  ["https://eng.sarwagya.wtf", "/work"],
+  ["https://eng.sarwagya.wtf/learnings/", "/writing"],
+  ["https://eng.sarwagya.wtf/learnings/a", "/writing/a"],
+  ["https://bakaiti.sarwagya.wtf/takes/a#end", "/writing/a#end"],
+  ["https://oss.sarwagya.wtf/ghost/docs/x", "/open-source/ghost/docs/x"],
+  ["https://me.sarwagya.wtf", "/about"],
+  ["https://nonlinear.sarwagya.wtf/gallery", "/experiments/nonlinear#graph"],
+  ["https://sarwagya.wtf/margins/a", "/margins/a"],
+  ["https://example.com/a", "https://example.com/a"],
+  ["#section", "#section"],
+];
+
+for (const [before, after] of MOVED) {
+  test(`${before} moves to ${after}`, () => assert.equal(modernHref(before), after));
+}
+
+const WORKSHOP: [string, string][] = [
+  ["/docs/guides", "/open-source/ghost/docs/guides"],
+  ["/ghost/demo", "/open-source/ghost/demo"],
+  ["assets/flow.svg", "/oss-assets/ghost/flow.svg"],
+  ["https://oss.sarwagya.wtf/handoff", "/open-source/handoff"],
+];
+
+for (const [before, after] of WORKSHOP) {
+  test(`workshop ${before} becomes ${after}`, () =>
+    assert.equal(resolveWorkshopHref(before, "ghost"), after));
+}

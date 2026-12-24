@@ -1,0 +1,119 @@
+#!/usr/bin/env node
+/** Checks a running site: node scripts/smoke.mjs [origin]. */
+import { legacyRedirects } from "../lib/legacy.mjs";
+
+const origin = process.argv[2] ?? "http://localhost:6969";
+const SITE_ORIGIN = "https://sarwagya.wtf";
+const PARALLEL_REQUESTS = 12;
+/** `next start` always replaces Vary, so only a deployed site can show it. */
+const isDeployed = origin.startsWith("https:");
+const failures = [];
+
+const check = (condition, message) => {
+  if (!condition) failures.push(message);
+};
+
+const request = (path, options = {}) =>
+  fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(60_000), ...options });
+
+async function runAll(tasks) {
+  const queue = [...tasks];
+  const work = async () => {
+    for (let task = queue.shift(); task; task = queue.shift()) await task();
+  };
+  await Promise.all(Array.from({ length: PARALLEL_REQUESTS }, work));
+}
+
+const localLinks = new Map();
+
+function collectLinks(html, page) {
+  for (const [, href] of html.matchAll(/<a [^>]*?href="(\/[^"#?]*)/g)) localLinks.set(href, page);
+}
+
+function checkHeadings(html, path) {
+  const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((match) => Number(match[1]));
+  check(levels.filter((level) => level === 1).length === 1, `${path}: needs exactly one h1`);
+  const hasSkip = levels.some((level, index) => index > 0 && level > levels[index - 1] + 1);
+  check(!hasSkip, `${path}: heading levels skip (${levels.join(" ")})`);
+}
+
+async function checkHtml({ url, title }) {
+  const path = new URL(url).pathname;
+  const response = await request(path);
+  const html = await response.text();
+  check(response.status === 200, `${path}: ${response.status}`);
+  const varies = (response.headers.get("vary") ?? "").toLowerCase().split(/, ?/);
+  check(!isDeployed || varies.includes("accept"), `${path}: Vary lacks Accept`);
+  const canonical = /<link rel="canonical" href="([^"]+)"/.exec(html)?.[1];
+  check(canonical?.replace(/\/$/, "") === url.replace(/\/$/, ""), `${path}: canonical is ${canonical}`);
+  check(/<meta name="description" content="[^"]{20,}/.test(html), `${path}: description missing`);
+  check(html.includes('property="og:image"'), `${path}: og:image missing`);
+  check(!/href="https:\/\/(eng|bakaiti|oss|me|nonlinear)\.sarwagya\.wtf/.test(html), `${path}: links an old site`);
+  checkHeadings(html, path);
+  collectLinks(html, path);
+  check(title.length > 0, `${path}: title missing`);
+}
+
+async function checkMarkdown({ url, markdownUrl }) {
+  const path = new URL(url).pathname;
+  const twin = await (await request(new URL(markdownUrl).pathname)).text();
+  const negotiated = await request(path, { headers: { Accept: "text/markdown" } });
+  check(negotiated.headers.get("content-type")?.startsWith("text/markdown"), `${path}: not negotiated`);
+  check((await negotiated.text()) === twin, `${path}: .md and Accept differ`);
+  const prose = twin.replace(/^(`{3,}).*?^\1/gms, "");
+  check((prose.match(/^# /gm) ?? []).length === 1, `${path}: Markdown needs one h1`);
+  check(!/^<\/?[A-Z]/m.test(prose), `${path}: Markdown still has components`);
+  check(!/\]\(\//.test(prose), `${path}: Markdown has relative links`);
+}
+
+async function checkUnknown(path) {
+  const page = await request(path);
+  check(page.status === 404, `${path}: HTML gave ${page.status}`);
+  const markdown = await request(path, { headers: { Accept: "text/markdown" } });
+  check(markdown.status === 404, `${path}: Markdown gave ${markdown.status}`);
+  check(markdown.headers.get("content-type")?.startsWith("text/markdown"), `${path}: 404 is not Markdown`);
+}
+
+async function checkFile([path, contentType]) {
+  const response = await request(path, { headers: { Accept: "text/markdown, */*" } });
+  check(response.status === 200, `${path}: ${response.status}`);
+  check(response.headers.get("content-type")?.startsWith(contentType), `${path}: wrong type`);
+}
+
+async function checkLink([href, page]) {
+  const response = await request(href);
+  check([200, 308].includes(response.status), `${page} links ${href}: ${response.status}`);
+}
+
+const FILES = [
+  ["/sitemap.xml", "application/xml"],
+  ["/robots.txt", "text/plain"],
+  ["/llms.txt", "text/plain"],
+  ["/llms-full.txt", "text/plain"],
+  ["/feed.xml", "application/rss+xml"],
+  ["/og", "image/png"],
+  ["/og/writing", "image/png"],
+  ["/icon.svg", "image/svg+xml"],
+];
+const UNKNOWN = ["/nope", "/writing/nope", "/open-source/nope/docs", "/__proto__", "/constructor"];
+
+const { documents } = await (await request("/api/content")).json();
+const sitemap = await (await request("/sitemap.xml")).text();
+const listed = [...sitemap.matchAll(/<loc>([^<]+)/g)].map(([, url]) => url.replace(/\/$/, ""));
+check(listed.length === documents.length, "sitemap and content API differ in length");
+check(documents.every(({ url }) => listed.includes(url.replace(/\/$/, ""))), "sitemap misses a page");
+check(legacyRedirects().every(({ destination }) => destination.startsWith(SITE_ORIGIN) || destination.startsWith("/")), "a redirect leaves the site");
+
+await runAll([
+  ...documents.map((document) => () => checkHtml(document)),
+  ...documents.map((document) => () => checkMarkdown(document)),
+  ...UNKNOWN.map((path) => () => checkUnknown(path)),
+  ...FILES.map((file) => () => checkFile(file)),
+]);
+await runAll([...localLinks].map((link) => () => checkLink(link)));
+
+if (failures.length > 0) {
+  console.error(`${failures.length} problems\n${failures.join("\n")}`);
+  process.exit(1);
+}
+console.log(`${documents.length} pages and ${localLinks.size} links are fine`);
