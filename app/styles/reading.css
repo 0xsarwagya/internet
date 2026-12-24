@@ -1,33 +1,4 @@
 @layer components {
-  .docs__menu {
-    margin-bottom: 2.5rem;
-    padding: 0.5rem 1.25rem;
-    border-radius: 0.5rem;
-    background: var(--color-wash);
-  }
-
-  .docs__menu summary {
-    min-height: 2.75rem;
-    align-content: center;
-    cursor: pointer;
-    color: var(--color-ink);
-  }
-
-  .docs__menu ul {
-    padding-bottom: 0.75rem;
-  }
-
-  .docs__menu a {
-    display: block;
-    padding-block: 0.25rem;
-    color: var(--color-stone);
-  }
-
-  .docs__menu a:hover,
-  .docs__menu a[aria-current] {
-    color: var(--color-ink);
-  }
-
   .prose {
     overflow-wrap: break-word;
   }

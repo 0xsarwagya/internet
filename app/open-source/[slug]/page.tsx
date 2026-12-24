@@ -1,13 +1,22 @@
 import { notFound } from "next/navigation";
 
-import { Masthead } from "@/components/ui/masthead";
-import { WorkshopNav } from "@/components/ui/workshop-nav";
+import { CommandLine } from "@/components/mdx/install";
+import { PROJECT_STAGES } from "@/components/stage/project-stages";
+import { DocsIndex } from "@/components/tech/docs-index";
+import { ProjectBar } from "@/components/tech/project-bar";
+import { SpecTable } from "@/components/tech/spec-table";
 import { breadcrumbJsonLd, JsonLd, softwareJsonLd } from "@/lib/seo/json-ld";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
-import { getLandingFrontmatter, getWorkshopProject, getWorkshopProjects } from "@/lib/workshop";
+import {
+  getLandingFrontmatter,
+  getWorkshopProject,
+  getWorkshopProjects,
+  installCommand,
+} from "@/lib/workshop";
 
 type Props = { params: Promise<{ slug: string }> };
+type LandingModule = { default: React.ComponentType<{ components: Record<string, () => null> }> };
 
 export const dynamicParams = false;
 
@@ -15,19 +24,28 @@ export const generateStaticParams = () => getWorkshopProjects().map(({ slug }) =
 
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
+  const project = getWorkshopProject(slug) ?? notFound();
   const { title, description } = getLandingFrontmatter(slug);
-  return createPageMetadata(SITE, { title, description, path: `/open-source/${slug}` });
+  return createPageMetadata(SITE, {
+    title: title === project.name ? `${title}: open-source ${project.language ?? "TypeScript"} project` : title,
+    description,
+    path: `/open-source/${slug}`,
+  });
 }
+
+const nothing = () => null;
+
+/** The page around the text already shows these. */
+const SHOWN_BY_THE_PAGE = { Install: nothing, ProjectLinks: nothing };
 
 export default async function WorkshopProjectPage({ params }: Props) {
   const { slug } = await params;
   const project = getWorkshopProject(slug) ?? notFound();
-  const { default: Landing } = (await import(`@/content/workshop/${slug}/landing.mdx`)) as {
-    default: React.ComponentType;
-  };
+  const { default: Landing } = (await import(`@/content/workshop/${slug}/landing.mdx`)) as LandingModule;
   const path = `/open-source/${slug}`;
+  const command = installCommand(project);
   return (
-    <>
+    <div className="tech">
       <JsonLd data={softwareJsonLd(SITE, project, path)} />
       <JsonLd
         data={breadcrumbJsonLd(SITE, [
@@ -35,12 +53,22 @@ export default async function WorkshopProjectPage({ params }: Props) {
           { name: project.name, path },
         ])}
       />
-      <Masthead heading={project.name} details={<WorkshopNav project={project} />} />
-      <article className="frame">
-        <div className="prose">
-          <Landing />
+      <ProjectBar project={project} current="Overview" />
+      <header className="tech-hero">
+        <div>
+          <h1>{project.name}</h1>
+          <p className="tech-hero__description">{project.description}</p>
+          {command ? <CommandLine command={command} /> : null}
         </div>
-      </article>
-    </>
+        <SpecTable project={project} />
+      </header>
+      {PROJECT_STAGES[slug]}
+      <div className="tech-body">
+        <article className="prose tech-prose">
+          <Landing components={SHOWN_BY_THE_PAGE} />
+        </article>
+        <DocsIndex slug={slug} />
+      </div>
+    </div>
   );
 }

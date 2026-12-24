@@ -3,12 +3,6 @@ import { LOGOS } from "./logos";
 /** Every icon on the shelf, on a 64 unit grid. Each is complete when it stands still. */
 export const MARKS: Readonly<Record<string, React.ReactNode>> = {
   ...LOGOS,
-  blerivo: (
-    <>
-      <circle cx="32" cy="32" r="18.8" className="line line--thick dim mark__ring" />
-      <circle cx="32" cy="32" r="8.4" />
-    </>
-  ),
   ontoly: (
     <>
       <path d="M18 20H46M18 20L32 46M46 20L32 46" className="line dim" />

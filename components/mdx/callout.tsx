@@ -1,13 +1,15 @@
 export function Callout({
   type = "note",
+  title,
   children,
 }: {
-  type?: "note" | "warning";
+  type?: "note" | "info" | "warn" | "warning";
+  title?: string;
   children: React.ReactNode;
 }) {
   return (
-    <aside className="rounded-lg bg-wash p-5 [&_p+p]:mt-3">
-      <p className="mb-1 font-medium text-ink">{type === "warning" ? "Warning" : "Note"}</p>
+    <aside className="callout">
+      <p className="callout__title">{title ?? (type.startsWith("warn") ? "Warning" : "Note")}</p>
       {children}
     </aside>
   );

@@ -140,9 +140,37 @@ export function breadcrumbJsonLd(
   };
 }
 
+type SoftwareFacts = {
+  name: string;
+  description: string;
+  repository?: string;
+  license?: string;
+  language?: string;
+  version?: string;
+};
+
+export function techArticleJsonLd(
+  site: SiteIdentity,
+  article: { title: string; description: string; path: string },
+  project: SoftwareFacts,
+): JsonLdData {
+  const url = absoluteUrl(site, article.path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: article.title,
+    description: article.description || project.description,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: "en",
+    author: personRef(site.person),
+    about: { "@type": "SoftwareSourceCode", name: project.name, codeRepository: project.repository },
+  };
+}
+
 export function softwareJsonLd(
   site: SiteIdentity,
-  project: { name: string; description: string; repository?: string; license?: string },
+  project: SoftwareFacts,
   path: string,
 ): JsonLdData {
   return {
@@ -152,6 +180,8 @@ export function softwareJsonLd(
     description: project.description,
     url: absoluteUrl(site, path),
     ...(project.repository ? { codeRepository: project.repository } : {}),
+    ...(project.language ? { programmingLanguage: project.language } : {}),
+    ...(project.version ? { version: project.version } : {}),
     ...(project.license ? { license: `https://spdx.org/licenses/${project.license}.html` } : {}),
     author: personRef(site.person),
   };

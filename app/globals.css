@@ -4,6 +4,8 @@
 @import "./styles/made.css";
 @import "./styles/nonlinear.css";
 @import "./styles/reading.css";
+@import "./styles/stage.css";
+@import "./styles/tech.css";
 
 @theme {
   --color-paper: #ffffff;

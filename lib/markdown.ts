@@ -1,6 +1,6 @@
-import type { Root, RootContent } from "mdast";
+import type { PhrasingContent, Root, RootContent } from "mdast";
 import type { Graph3DProps } from "@/components/graph3d/types";
-import type { MdxJsxAttribute, MdxJsxFlowElement } from "mdast-util-mdx-jsx";
+import type { MdxJsxAttribute, MdxJsxFlowElement, MdxJsxTextElement } from "mdast-util-mdx-jsx";
 import remarkGfm from "remark-gfm";
 import remarkMdx from "remark-mdx";
 import remarkParse from "remark-parse";
@@ -84,8 +84,12 @@ function graphList(element: MdxJsxFlowElement): FlowNode {
 function plainNodesOf(element: MdxJsxFlowElement): FlowNode[] {
   const attributes = attributesOf(element);
   switch (element.name) {
-    case "Callout":
-      return [{ type: "blockquote", children: element.children }];
+    case "Callout": {
+      const title: FlowNode[] = attributes.title
+        ? [{ type: "paragraph", children: [{ type: "strong", children: [{ type: "text", value: attributes.title }] }] }]
+        : [];
+      return [{ type: "blockquote", children: [...title, ...element.children] as typeof element.children }];
+    }
     case "Install":
       return [{ type: "code", lang: "sh", value: `pnpm add ${attributes.package}` }];
     case "ProjectLinks":
@@ -99,11 +103,47 @@ function plainNodesOf(element: MdxJsxFlowElement): FlowNode[] {
   }
 }
 
+const isInlineElement = (node: unknown): node is MdxJsxTextElement =>
+  (node as { type: string }).type === "mdxJsxTextElement";
+
+const isBlank = (node: PhrasingContent) => node.type === "text" && !node.value.trim();
+
+/** A component written on one line parses as a paragraph, although it renders as a block. */
+function blockOnOneLine(node: FlowNode): MdxJsxFlowElement | undefined {
+  if (node.type !== "paragraph") return undefined;
+  const [element, ...others] = node.children.filter((child) => !isBlank(child));
+  if (!isInlineElement(element) || others.length > 0 || !/^[A-Z]/.test(element.name ?? "")) return undefined;
+  return {
+    type: "mdxJsxFlowElement",
+    name: element.name,
+    attributes: element.attributes,
+    children: [{ type: "paragraph", children: element.children }],
+  };
+}
+
+function withoutInlineElements(nodes: readonly PhrasingContent[]): PhrasingContent[] {
+  return nodes.flatMap((node) => {
+    if (!("children" in node)) return [node];
+    const children = withoutInlineElements(node.children as PhrasingContent[]);
+    return isInlineElement(node) ? children : [{ ...node, children } as PhrasingContent];
+  });
+}
+
+function withoutNestedComponents(node: FlowNode): FlowNode {
+  if (!("children" in node)) return node;
+  const isText = node.type === "paragraph" || node.type === "heading" || node.type === "tableCell";
+  const children = isText
+    ? withoutInlineElements(node.children)
+    : withoutComponents(node.children as FlowNode[]);
+  return { ...node, children } as FlowNode;
+}
+
 function withoutComponents(nodes: readonly FlowNode[]): FlowNode[] {
   return nodes.flatMap((node) => {
-    if (node.type === "mdxJsxFlowElement") return withoutComponents(plainNodesOf(node));
+    const block = node.type === "mdxJsxFlowElement" ? node : blockOnOneLine(node);
+    if (block) return withoutComponents(plainNodesOf(block));
     if (node.type === "mdxFlowExpression" || node.type === "mdxjsEsm") return [];
-    return [node];
+    return [withoutNestedComponents(node)];
   });
 }
 
@@ -113,6 +153,22 @@ function makeLinksAbsolute(node: Root | FlowNode | { url?: string; children?: un
   }
   if (!("children" in node)) return;
   for (const child of node.children ?? []) makeLinksAbsolute(child as FlowNode);
+}
+
+const textOf = (node: { value?: string; children?: unknown[] }): string =>
+  node.value ?? (node.children ?? []).map((child) => textOf(child as typeof node)).join("");
+
+export type PageHeading = { id: string; text: string; depth: number };
+
+/** The headings a reader can jump to, with the ids the page gives them. */
+export function getPageHeadings(mdx: string, filepath: string): PageHeading[] {
+  const file = new VFile({ value: mdx, path: filepath });
+  const tree = parser.runSync(parser.parse(file), file) as Root;
+  return tree.children.flatMap((node) => {
+    if (node.type !== "heading" || node.depth > 3) return [];
+    const { id } = (node.data as { hProperties: { id: string } }).hProperties;
+    return [{ id, text: textOf(node), depth: node.depth }];
+  });
 }
 
 /** Turns an MDX body into Markdown that reads correctly away from this site. */

@@ -30,6 +30,7 @@ const nextConfig = {
 const withMDX = createMDX({
   options: {
     remarkPlugins: [["remark-frontmatter"], ["remark-gfm"], [fromRoot("lib/remark-site.mjs")]],
+    rehypePlugins: [[fromRoot("lib/rehype-code.mjs")]],
   },
 });
 

@@ -1,11 +1,12 @@
 import type { MDXComponents } from "mdx/types";
 
 import { projectMdxComponents } from "@/components/mdx/registry";
+import { CodeBlock } from "@/components/mdx/code-block";
 import { SiteLink } from "@/components/ui/site-link";
 
 const COMPONENTS: MDXComponents = {
   ...projectMdxComponents,
-  pre: (preProps) => <pre tabIndex={0} {...preProps} />,
+  pre: CodeBlock,
   a: ({ href = "", ...anchorProps }) => <SiteLink href={href} {...anchorProps} />,
 };
 

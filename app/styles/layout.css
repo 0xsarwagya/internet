@@ -363,7 +363,6 @@
 
     .frame > .prose,
     .frame > article,
-    .frame > .docs__menu,
     .masthead > *,
     .site-footer > * {
       max-width: 44rem;

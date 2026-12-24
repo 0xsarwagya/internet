@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { Masthead } from "@/components/ui/masthead";
-import { WorkshopNav } from "@/components/ui/workshop-nav";
+import { ProjectBar } from "@/components/tech/project-bar";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
 import { getWorkshopProject, getWorkshopProjects } from "@/lib/workshop";
@@ -32,9 +31,10 @@ export default async function DemoPage({ params }: Props) {
     default: React.ComponentType;
   };
   return (
-    <>
-      <Masthead heading={`${project.name} demo`} details={<WorkshopNav project={project} />} />
-      <div className="frame">
+    <div className="tech">
+      <ProjectBar project={project} current="Demo" />
+      <div className="tech-demo">
+        <h1>{project.name} demo</h1>
         <p className="mb-10">
           This runs the published package in your browser, and says so plainly when the browser cannot
           do something.
@@ -44,6 +44,6 @@ export default async function DemoPage({ params }: Props) {
         </noscript>
         <Demo />
       </div>
-    </>
+    </div>
   );
 }
