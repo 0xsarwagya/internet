@@ -75,7 +75,7 @@ function withoutComments(node, file) {
   if (!node.children) return node;
   const children = node.children.filter((child) => {
     if (child.type !== "html") return true;
-    if (/^<!--[\s\S]*-->$/.test(child.value.trim())) return false;
+    if (/^(?:<!--(?:(?!-->)[\s\S])*-->\s*)+$/.test(child.value.trim())) return false;
     throw new Error(`${file} contains HTML, which these docs cannot show: ${child.value}`);
   });
   return { ...node, children: children.map((child) => withoutComments(child, file)) };

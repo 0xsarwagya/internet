@@ -346,7 +346,7 @@
     color: #111111;
   }
 
-  @media (max-width: 47.99rem) {
+  @media (max-width: 30rem) {
     .code-graph text {
       font-size: 20px;
     }

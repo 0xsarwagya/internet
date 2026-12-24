@@ -40,6 +40,7 @@ const BROKEN_PAGES: [string, string][] = [
   ["an unknown component", "# Start\n\n<Mystery />\n"],
   ["a missing asset", "# Start\n\n![None](./assets/none.png)\n"],
   ["inline HTML", "# Start\n\nOne<br>two\n"],
+  ["HTML between comments", "# Start\n\n<!-- a --><span>Warning</span><!-- b -->\n"],
   ["block HTML", "# Start\n\n<details>\nHidden\n</details>\n"],
 ];
 
@@ -58,6 +59,13 @@ for (const [problem, contents] of BROKEN_PAGES) {
     assert.match(readFileSync(publishedPage, "utf8"), /First version/);
   });
 }
+
+test("a broken package file leaves the published page alone", () => {
+  writePage("# Start\n\nSecond version.\n");
+  writePage("{", "package.json");
+  sync();
+  assert.match(readFileSync(publishedPage, "utf8"), /First version/);
+});
 
 test("a good page is published", () => {
   writePage("# Start\n\nSecond version. <!-- a note -->\n");

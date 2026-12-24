@@ -203,6 +203,11 @@ function main() {
   const docs = collectDocs({ manifest, projectPath, sitePath });
   if (!docs.has("index.mdx")) fail(`Documentation must include an index entrance: ${manifest.slug}`);
 
+  const packageJsonPath = path.join(projectPath, "package.json");
+  const version =
+    manifest.version ??
+    (existsSync(packageJsonPath) ? JSON.parse(readFileSync(packageJsonPath, "utf8")).version : undefined);
+
   // Build it aside, so a page that fails leaves the published snapshot alone.
   const stagingDir = mkdtempSync(path.join(tmpdir(), "oss-snapshot-"));
   process.on("exit", () => rmSync(stagingDir, { recursive: true, force: true }));
@@ -248,11 +253,6 @@ function main() {
       sourceCommit = "unknown";
     }
   }
-  const packageJsonPath = path.join(projectPath, "package.json");
-  const version =
-    manifest.version ??
-    (existsSync(packageJsonPath) ? JSON.parse(readFileSync(packageJsonPath, "utf8")).version : undefined);
-
   const provenance = {
     sourceRepository: args.repo ?? "local",
     sourceCommit,
