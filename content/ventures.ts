@@ -3,7 +3,7 @@ export const VENTURES = [
   {
     slug: "fyrmira",
     title: "Fyrmira",
-    kind: "Startup",
+    kind: "Side hustle",
     tagline: "Starter kit for Bluetooth products. Sold out in a month.",
     url: "https://www.fyrmira.dev",
   },
@@ -48,5 +48,4 @@ export const SHELF_ORDER: readonly string[] = [
   "same-state",
   "fyrmira-schema",
   "durable-local",
-  "maifar-storage",
 ];

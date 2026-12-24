@@ -24,6 +24,8 @@ export type Project = {
   /** One short line, for places too small for the summary. */
   tagline: string;
   shelf: (typeof SHELVES)[number];
+  /** What to call it when the shelf name is not the right word. */
+  label?: string;
   status: (typeof STATUSES)[number];
   /** The day the repository or site went public. */
   date: string;
@@ -43,6 +45,7 @@ export function getAllProjects(): Project[] {
       summary: requireText(file, "summary"),
       tagline: requireText(file, "tagline"),
       shelf: requireOneOf(file, "shelf", SHELVES),
+      label: optionalText(file, "label"),
       status: requireOneOf(file, "status", STATUSES),
       date: requireDate(file, "date"),
       url: requireUrl(file, "url"),

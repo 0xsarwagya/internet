@@ -5,7 +5,7 @@ export type Made = { slug: string; title: string; kind: string; tagline: string;
 
 const KIND_BY_SHELF: Readonly<Record<Project["shelf"], string>> = {
   "open-source": "Open source",
-  experiment: "Side hustle",
+  experiment: "Experiment",
 };
 
 /** A project missing from the order goes last instead of disappearing. */
@@ -15,10 +15,10 @@ function shelfPosition({ slug }: Made): number {
 }
 
 export function getEverythingMade(): Made[] {
-  const projects = getAllProjects().map(({ slug, title, shelf, tagline, url }) => ({
+  const projects = getAllProjects().map(({ slug, title, shelf, label, tagline, url }) => ({
     slug,
     title,
-    kind: KIND_BY_SHELF[shelf],
+    kind: label ?? KIND_BY_SHELF[shelf],
     tagline,
     url,
   }));

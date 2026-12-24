@@ -115,13 +115,4 @@ export const MARKS: Readonly<Record<string, React.ReactNode>> = {
       <rect x="24.5" y="24.5" width="15" height="15" rx="4" />
     </>
   ),
-  "maifar-storage": (
-    <>
-      <circle cx="24" cy="24" r="2.5" className="mark__drop" />
-      <circle cx="32" cy="17" r="2.5" className="mark__drop" />
-      <circle cx="40" cy="24" r="2.5" className="mark__drop" />
-      <path d="M14 35v13c0 4 8 7 18 7s18-3 18-7V35c0 4-8 7-18 7s-18-3-18-7z" />
-      <ellipse cx="32" cy="35" rx="18" ry="6" className="line dim" />
-    </>
-  ),
 };
