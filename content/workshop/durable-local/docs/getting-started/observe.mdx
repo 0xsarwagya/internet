@@ -18,9 +18,9 @@ The event object carries:
 - `revision` — the monotonic revision number after the commit.
 - `source` — where the commit came from:
   - `local` — a `set()` or `update()` in this tab.
-  - `external` — another tab's commit reconciled from storage.
+  - `external` — any commit from another tab, including its `reset()`.
   - `migration` — a schema migration ran on this open.
-  - `reset` — `reset()` was called.
+  - `reset` — `reset()` was called in this tab.
 
 Call `unsubscribe()` to detach. A subscriber that throws does not
 silence the others.
