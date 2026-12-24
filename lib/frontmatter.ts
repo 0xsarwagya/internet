@@ -9,6 +9,8 @@ export type ContentFile = {
   slug: string;
   filepath: string;
   fields: Fields;
+  /** The frontmatter as written, before YAML turns dates into Date objects. */
+  rawFields: string;
   body: string;
 };
 
@@ -19,11 +21,12 @@ export function readContentFiles(relativeDirectory: string): ContentFile[] {
     .filter((filename) => filename.endsWith(".mdx"))
     .map((filename) => {
       const filepath = path.join(directory, filename);
-      const { data, content } = matter(readFileSync(filepath, "utf8"));
+      const { data, content, matter: rawFields } = matter(readFileSync(filepath, "utf8"));
       return {
         slug: path.basename(filename, ".mdx"),
         filepath,
         fields: data,
+        rawFields,
         body: content.trim(),
       };
     });
@@ -45,7 +48,7 @@ export function requireText(file: ContentFile, field: string): string {
 export function requireDate(file: ContentFile, field: string): string {
   const raw = file.fields[field];
   const text = raw instanceof Date ? raw.toISOString().slice(0, 10) : raw;
-  if (typeof text !== "string" || !isCalendarDate(text)) {
+  if (typeof text !== "string" || !isCalendarDate(text) || !file.rawFields.includes(text)) {
     throw invalidField(file, field, "a real YYYY-MM-DD date");
   }
   return text;

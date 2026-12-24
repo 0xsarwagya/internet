@@ -65,7 +65,7 @@ function parseArgs(argv) {
   if (positional.length !== 1) {
     fail("Expected exactly one argument: the path to the project repository.");
   }
-  if (path.normalize(args.out).endsWith(RETIRED_OUT)) {
+  if (path.resolve(args.out).endsWith(RETIRED_OUT)) {
     fail(`${RETIRED_OUT} is gone. Publish to ${DEFAULT_OUT} instead.`);
   }
   args.projectPath = path.resolve(positional[0]);
