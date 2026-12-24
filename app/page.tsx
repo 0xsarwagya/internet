@@ -8,6 +8,7 @@ import { LogoLink } from "@/components/ui/logo-link";
 import { Section } from "@/components/ui/section";
 import { Whereabouts } from "@/components/ui/whereabouts";
 import { FRAGMENTS } from "@/content/fragments";
+import Career from "@/content/career.mdx";
 import Introduction from "@/content/pages/home.mdx";
 import { getArchive } from "@/lib/archive";
 import { getEverythingMade } from "@/lib/made";
@@ -40,7 +41,7 @@ export default function HomePage() {
         <h1 className="welcome">{page.heading}</h1>
         <div className="hero">
           <div className="prose">
-            <Introduction components={{ a: LogoLink }} />
+            <Introduction />
           </div>
           <Whereabouts />
         </div>
@@ -51,6 +52,11 @@ export default function HomePage() {
               <MadeTile key={thing.slug} thing={thing} />
             ))}
           </MadeGrid>
+        </Section>
+        <Section heading="Career" aside={<MoreLink href="/work">The full history</MoreLink>}>
+          <div className="prose">
+            <Career components={{ a: LogoLink }} />
+          </div>
         </Section>
         <Section heading="Latest" aside={<MoreLink href="/archive">All {archive.length} entries</MoreLink>}>
           <EntryList entries={archive.slice(0, LATEST_COUNT)} />
