@@ -4,6 +4,7 @@ type Logo = { source: string; aspectRatio: number };
 
 const LOGOS: Readonly<Record<string, Logo>> = {
   "actimi.com": { source: "/logos/actimi.svg", aspectRatio: 1.2 },
+  "docs.ovok.com": { source: "/logos/ovok.svg", aspectRatio: 1.57 },
   "vestcodes.com": { source: "/logos/vestcodes.svg", aspectRatio: 0.84 },
   "sap.com": { source: "/logos/sap.svg", aspectRatio: 2 },
   "deutschebahn.com": { source: "/logos/deutschebahn.svg", aspectRatio: 1.3 },
