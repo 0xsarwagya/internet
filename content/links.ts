@@ -10,4 +10,9 @@ export const PROFILES: readonly Profile[] = [
   { label: "Instagram", url: "https://instagram.com/0xsarwagya", icon: "instagram" },
 ];
 
+export const INVITATION = {
+  heading: "Write to me",
+  text: "A project, a role, or a question about something here: it all reaches the same inbox, and I answer it.",
+};
+
 export const FILM_PROFILE: Profile = { label: "IMDb", url: "https://www.imdb.com/name/nm16137305", icon: "imdb" };

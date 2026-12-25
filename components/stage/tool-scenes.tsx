@@ -26,6 +26,27 @@ function CodeGraph() {
   );
 }
 
+export function OntolyScene() {
+  return (
+    <div className="scene">
+      <Pane title="sh">
+        <Show from={1}><p>ontoly build .</p></Show>
+        <Show from={2}><p>ontoly impact UserRepository</p></Show>
+      </Pane>
+      <div className="swap">
+        <Show until={1} className="file-list">
+          {SOURCE_FILES.map((file) => <p key={file}>{file}</p>)}
+        </Show>
+        <Show from={1}>
+          <Focus from={3} className="graph-answer">
+            <CodeGraph />
+          </Focus>
+        </Show>
+      </div>
+    </div>
+  );
+}
+
 export function OntolyStage() {
   return (
     <Stage
@@ -37,22 +58,7 @@ export function OntolyStage() {
         { title: "Get the answer", detail: "Every dependent lights up, with the evidence for it." },
       ]}
     >
-      <div className="scene">
-        <Pane title="sh">
-          <Show from={1}><p>ontoly build .</p></Show>
-          <Show from={2}><p>ontoly impact UserRepository</p></Show>
-        </Pane>
-        <div className="swap">
-          <Show until={1} className="file-list">
-            {SOURCE_FILES.map((file) => <p key={file}>{file}</p>)}
-          </Show>
-          <Show from={1}>
-            <Focus from={3} className="graph-answer">
-              <CodeGraph />
-            </Focus>
-          </Show>
-        </div>
-      </div>
+      <OntolyScene />
     </Stage>
   );
 }
@@ -62,6 +68,30 @@ const GENERATED_FILES = [
   { name: "thermo.ts", line: 'thermo.mode.write("eco")' },
   { name: "thermo.md", line: "mode: 0 off, 1 eco, 2 boost" },
 ];
+
+export function FyrmiraSchemaScene() {
+  return (
+    <div className="scene scene--pair">
+      <Pane title="thermo.yaml">
+        <p>battery: battery_level</p>
+        <p>temperature: temperature</p>
+        <p>interval: u16, ms</p>
+        <Show from={1}><p><mark>mode: enum [off, eco, boost]</mark></p></Show>
+      </Pane>
+      <div className="scene__wires">
+        <Show from={2}><Wire label="compile" /></Show>
+      </div>
+      <div className="scene__stack">
+        {GENERATED_FILES.map(({ name, line }) => (
+          <Pane key={name} title={name}>
+            <Show from={2}><p>{line}</p></Show>
+          </Pane>
+        ))}
+        <Show from={3} className="verdict"><p>compatible: mode is new</p></Show>
+      </div>
+    </div>
+  );
+}
 
 export function FyrmiraSchemaStage() {
   return (
@@ -74,25 +104,7 @@ export function FyrmiraSchemaStage() {
         { title: "Check", detail: "It knows whether devices in the field can live with it." },
       ]}
     >
-      <div className="scene scene--pair">
-        <Pane title="thermo.yaml">
-          <p>battery: battery_level</p>
-          <p>temperature: temperature</p>
-          <p>interval: u16, ms</p>
-          <Show from={1}><p><mark>mode: enum [off, eco, boost]</mark></p></Show>
-        </Pane>
-        <div className="scene__wires">
-          <Show from={2}><Wire label="compile" /></Show>
-        </div>
-        <div className="scene__stack">
-          {GENERATED_FILES.map(({ name, line }) => (
-            <Pane key={name} title={name}>
-              <Show from={2}><p>{line}</p></Show>
-            </Pane>
-          ))}
-          <Show from={3} className="verdict"><p>compatible: mode is new</p></Show>
-        </div>
-      </div>
+      <FyrmiraSchemaScene />
     </Stage>
   );
 }
