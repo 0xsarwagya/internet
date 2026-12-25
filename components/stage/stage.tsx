@@ -74,6 +74,36 @@ export function Stage({
   );
 }
 
+const GLIMPSE_BEAT_MS = 1100;
+/** Low enough that a tall scene on a sideways phone still plays. */
+const GLIMPSE_VISIBLE_SHARE = 0.3;
+
+/** The same story without controls: it plays once when it is first seen, then rests on its last beat. */
+export function Glimpse({ lastBeat, children }: { lastBeat: number; children: React.ReactNode }) {
+  const glimpse = useRef<HTMLDivElement>(null);
+  const hasPlayed = useRef(false);
+  const [current, setCurrent] = useState(lastBeat);
+  const isInView = useIsInView(glimpse, GLIMPSE_VISIBLE_SHARE);
+
+  useEffect(() => {
+    if (!isInView || hasPlayed.current || isCalmPreferred()) return;
+    hasPlayed.current = true;
+    const timers = Array.from({ length: lastBeat + 1 }, (_, beat) =>
+      setTimeout(() => setCurrent(beat), beat * GLIMPSE_BEAT_MS),
+    );
+    return () => {
+      timers.forEach(clearTimeout);
+      setCurrent(lastBeat);
+    };
+  }, [isInView, lastBeat]);
+
+  return (
+    <div ref={glimpse} className="stage__scene glimpse" aria-hidden>
+      <BeatContext value={current}>{children}</BeatContext>
+    </div>
+  );
+}
+
 type ShowProps = {
   /** The first beat it is there for. */
   from?: number;

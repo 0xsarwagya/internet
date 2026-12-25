@@ -1,0 +1,45 @@
+---
+title: "Ghost: identity without an account"
+name: Ghost
+order: 3
+date: 2026-12-25
+summary: "How a small library lets a website recognise a returning browser with a key instead of a sign-up, and what one browser taught me about signatures."
+pitch: "Lets a website recognise a returning browser with a key pair instead of a sign-up. No email, no password, no user table."
+proof: "Tested in Chromium, Firefox and WebKit on every change."
+role: Designed the protocol, wrote the library
+status: Experimental, open source
+stack: TypeScript, Web Crypto, Ed25519
+url: "/open-source/ghost"
+---
+
+## The problem
+
+A lot of small apps ask you to sign up when all they need to know is whether you are the same browser as yesterday. So they collect an email address, store a password and take on a user table to protect.
+
+They wanted continuity. They built identity.
+
+## What I did
+
+I designed the protocol, wrote the browser and server libraries, and wrote the threat model as part of the documentation.
+
+## The decisions
+
+**The key never leaves.** The browser makes an Ed25519 key pair and keeps the private half where JavaScript can use it but not read it. The server sends a challenge that works once, and the browser signs it.
+
+**Put the purpose inside the signature.** The audience and the action are part of the signed bytes. A proof made for one site is useless on another, and a server that checks the action won’t take a login as approval for a deletion.
+
+**No silent fallback.** A browser without Ed25519 gets a clear error, not a weaker scheme.
+
+**Say what it doesn’t prove.** Ghost authenticates a key, not a person. It can’t stop someone making a thousand identities, and it doesn’t make cross-site scripting harmless. [The security page](/open-source/ghost/docs/security) says both.
+
+## What came of it
+
+Version 0.1.0 is public, with a [demo you can try](/open-source/ghost/demo). [Local](https://github.com/0xsarwagya/local), my chat between two browsers with no chat server, uses it so each side knows who came back.
+
+It is still experimental. If you need verified people, you need accounts.
+
+## What I learned
+
+I pinned a signature in the tests and expected every browser to produce the same bytes. WebKit didn’t, and WebKit was right: a valid signature doesn’t have to be the same one twice.
+
+So the tests now check what two implementations must agree on, and nothing else. I wrote [the whole story](/writing/the-same-key-signed-the-same-message-twice) down.

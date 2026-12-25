@@ -88,6 +88,23 @@
     letter-spacing: -0.017em;
   }
 
+  /* Contact sits beside the name when the links need a row of their own. Enlarged text leaves no room for it there. */
+  @media (min-width: 20rem) and (max-width: 39.99rem) {
+    .site-header__inner {
+      position: relative;
+    }
+
+    .site-header__links {
+      flex-basis: 100%;
+    }
+
+    .site-header__links li:last-child {
+      position: absolute;
+      top: 0;
+      right: calc(-1 * var(--nav-gap));
+    }
+  }
+
   .site-header__links a {
     position: relative;
     isolation: isolate;

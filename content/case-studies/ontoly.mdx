@@ -1,0 +1,52 @@
+---
+title: "Ontoly: answers from a graph, not a guess"
+name: Ontoly
+order: 2
+date: 2026-12-25
+summary: "Why I compile source code into a graph that agents can query, what testing it on large codebases exposed, and what changed."
+pitch: "Compiles a repository into one graph, so a coding agent can ask what a change will break instead of searching for it."
+proof: "JavaScript, TypeScript, Python and Go, with no language model inside."
+role: Designed and wrote it
+status: Stable, open source
+stack: TypeScript, tree-sitter, MCP
+url: "/open-source/ontoly"
+---
+
+## The problem
+
+Ask a coding agent what breaks if you change a function, and it searches for the name. It reads some files, misses others, and answers with the same confidence either way. Next time, it starts again from nothing.
+
+The answer already exists in the source. It just isn’t in a form anything can query.
+
+## What I did
+
+I designed the graph, wrote the compiler front ends and the query layer, and published it as a command line, an MCP server and a set of skills for coding agents.
+
+## The decisions
+
+**No model inside.** Ontoly never calls a language model and never makes embeddings. An agent can use it, but it doesn’t use one. The same question about the same graph gets the same answer.
+
+**Real parsers.** JavaScript and TypeScript go through the TypeScript Compiler API, Python and Go through tree-sitter. All of them produce the same kinds of node and relationship, so a query doesn’t care which language it lands in.
+
+**Evidence with every answer.** A result names the part of the graph it came from and how sure it is. If something can’t be resolved, it should say so.
+
+## What came of it
+
+It is [public, documented and on npm](/open-source/ontoly).
+
+Then I tested it on code I hadn’t written: Woodpecker, Argo CD, Mealie and Novu. I picked eight functions and compared the callers Ontoly found with the callers in the source.
+
+| | Callers found |
+| --- | --- |
+| Version 1.4.1 | 16 of 40 |
+| Development branch, December 2026 | 40 of 40 |
+
+The misses had causes: calls between packages, Python re-exports, routes defined in classes. [The fixes are public](https://github.com/0xsarwagya/ontoly/pulls?q=is%3Apr+is%3Amerged+base%3Adev). They weren’t in a release when I wrote this.
+
+Eight functions in four repositories is a small test. It shows those cases are fixed, not that every case is.
+
+## What I learned
+
+Deterministic is not the same as complete. A graph can give the same wrong answer every time.
+
+An empty list is the dangerous one, because “no callers” reads like permission to delete. So the first fix wasn’t finding more callers. It was making Ontoly say when it might be missing some.

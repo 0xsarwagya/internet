@@ -7,7 +7,7 @@ export const SITE: SiteIdentity = {
   titleDefault: "Sarwagya Singh: engineer, writer and builder",
   titleTemplate: "%s | Sarwagya Singh",
   description:
-    "Products, engineering, open source, experiments, research and writing by Sarwagya Singh, an Indian full stack engineer from Muzaffarpur living in Ludwigsburg, Germany.",
+    "Sarwagya Singh is a full stack engineer in Ludwigsburg, Germany, who connects medical and Bluetooth devices to software, builds developer tools and writes.",
   locale: "en_US",
   person: SARWAGYA,
   twitterHandle: "@0xsarwagya",
@@ -20,6 +20,7 @@ export const NAVIGATION = [
   { label: "Experiments", path: "/experiments" },
   { label: "Writing", path: "/writing" },
   { label: "About", path: "/about" },
+  { label: "Contact", path: "/contact" },
 ] as const;
 
 export const FOOTER_NAVIGATION = [
@@ -30,6 +31,5 @@ export const FOOTER_NAVIGATION = [
   { label: "Colophon", path: "/colophon" },
   { label: "Developers", path: "/developers" },
   { label: "Links", path: "/me" },
-  { label: "Contact", path: "/contact" },
   { label: "Privacy", path: "/privacy" },
 ] as const;

@@ -1,9 +1,13 @@
+import Link from "next/link";
+
+import { Invitation } from "@/components/ui/invitation";
 import { Masthead } from "@/components/ui/masthead";
 import { LogoLink } from "@/components/ui/logo-link";
 import { OrganisationTile } from "@/components/ui/organisation-tile";
 import { PageBody, pageMetadata } from "@/components/ui/page-body";
 import { Section } from "@/components/ui/section";
 import { ROLES, STUDIES } from "@/content/experience";
+import { getCaseStudies } from "@/lib/case-studies";
 
 export const metadata = pageMetadata("work");
 
@@ -32,6 +36,20 @@ export default function WorkPage() {
       <Masthead heading="Work" />
       <div className="frame">
         <PageBody slug="work" components={{ a: LogoLink }} />
+        <Section heading="Case studies">
+          <ul className="grid gap-5">
+            {getCaseStudies().map(({ path, title, pitch, proof }) => (
+              <li key={path}>
+                <Link href={path} className="text-link">
+                  {title}
+                </Link>
+                <p>
+                  {pitch} {proof}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Section>
         <Section heading="Roles">
           <History
             rows={ROLES.map(({ role, organisation, dates }) => ({ title: role, place: organisation, dates }))}
@@ -42,6 +60,7 @@ export default function WorkPage() {
             rows={STUDIES.map(({ course, school, dates }) => ({ title: course, place: school, dates }))}
           />
         </Section>
+        <Invitation />
       </div>
     </>
   );

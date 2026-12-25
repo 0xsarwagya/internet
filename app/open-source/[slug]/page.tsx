@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CommandLine } from "@/components/mdx/install";
@@ -5,6 +6,7 @@ import { PROJECT_STAGES } from "@/components/stage/project-stages";
 import { DocsIndex } from "@/components/tech/docs-index";
 import { ProjectBar } from "@/components/tech/project-bar";
 import { SpecTable } from "@/components/tech/spec-table";
+import { findCaseStudy } from "@/lib/case-studies";
 import { breadcrumbJsonLd, JsonLd, softwareJsonLd } from "@/lib/seo/json-ld";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
@@ -43,6 +45,7 @@ export default async function WorkshopProjectPage({ params }: Props) {
   const project = getWorkshopProject(slug) ?? notFound();
   const { default: Landing } = (await import(`@/content/workshop/${slug}/landing.mdx`)) as LandingModule;
   const path = `/open-source/${slug}`;
+  const caseStudy = findCaseStudy(slug);
   const command = installCommand(project);
   return (
     <div className="tech">
@@ -66,6 +69,11 @@ export default async function WorkshopProjectPage({ params }: Props) {
       <div className="tech-body">
         <article className="prose tech-prose">
           <Landing components={SHOWN_BY_THE_PAGE} />
+          {caseStudy ? (
+            <p>
+              <Link href={caseStudy.path}>How {caseStudy.name} was made, and what I got wrong</Link>
+            </p>
+          ) : null}
         </article>
         <DocsIndex slug={slug} />
       </div>

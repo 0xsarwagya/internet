@@ -74,6 +74,22 @@ async function checkMarkdown(listed) {
   check(!/\]\(\.{0,2}\//.test(prose), `${path}: Markdown has relative links`);
 }
 
+/** The homepage gives its three lead projects the space, and does not repeat them further down. */
+async function checkLeadProjects() {
+  const home = await (await request("/index.md")).text();
+  const [lead, everythingElse] = ["Three to start with", "Everything else I’ve made"].map(
+    (heading) => home.split(`## ${heading}\n`)[1]?.split("\n## ")[0] ?? "",
+  );
+  const studies = [...lead.matchAll(/^- \[([^:\]]+)[^\]]*\]\([^)]*\/work\/([a-z-]+)\)/gm)];
+  check(studies.length === 3, `/: leads with ${studies.length} projects`);
+  check(everythingElse.includes("- ["), "/: lists nothing else");
+  for (const [, name, slug] of studies) {
+    check(!everythingElse.includes(`- [${name}](`), `/: repeats ${name}`);
+    const study = await (await request(`/work/${slug}.md`)).text();
+    check(study.includes("mailto:"), `/work/${slug}: Markdown lacks a way to write`);
+  }
+}
+
 async function checkUnknown(path) {
   const page = await request(path);
   check(page.status === 404, `${path}: HTML gave ${page.status}`);
@@ -176,6 +192,7 @@ await runAll([
   ...PROBLEMS.map((problem) => () => checkProblem(problem)),
   ...Object.entries(paths).map((operation) => () => checkOperation(operation)),
   ...FILES.map((file) => () => checkFile(file)),
+  checkLeadProjects,
 ]);
 await runAll([...localLinks].map((link) => () => checkLink(link)));
 

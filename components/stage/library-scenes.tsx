@@ -3,6 +3,35 @@ import { IconTile } from "@/components/made/icon-tile";
 import { Pane, Wire } from "./parts";
 import { Focus, Show, Stage } from "./stage";
 
+export function GhostScene() {
+  return (
+    <div className="scene scene--pair">
+      <Pane title="browser">
+        <div className="scene__ghost">
+          <IconTile slug="ghost" title="Ghost" />
+          <div>
+            <p>ghost_1_crhg…</p>
+            <p className="faint">private key: not extractable</p>
+          </div>
+        </div>
+        <Show from={2}>
+          <p>sign(challenge) → proof</p>
+        </Show>
+      </Pane>
+      <div className="scene__wires">
+        <Show from={1}><Wire label="← challenge" /></Show>
+        <Show from={2}><Wire label="proof →" /></Show>
+      </div>
+      <Pane title="your server">
+        <Show from={1}><p>createChallenge()</p></Show>
+        <Show from={2}><p>verifyGhostProof(proof)</p></Show>
+        <Show from={3} className="verdict"><p>result.ok, same ghost</p></Show>
+        <p className="faint">users table: none</p>
+      </Pane>
+    </div>
+  );
+}
+
 export function GhostStage() {
   return (
     <Stage
@@ -14,30 +43,7 @@ export function GhostStage() {
         { title: "Same ghost", detail: "The signature checks out, so you know who came back." },
       ]}
     >
-      <div className="scene scene--pair">
-        <Pane title="browser">
-          <div className="scene__ghost">
-            <IconTile slug="ghost" title="Ghost" />
-            <div>
-              <p>ghost_1_crhg…</p>
-              <p className="faint">private key: not extractable</p>
-            </div>
-          </div>
-          <Show from={2}>
-            <p>sign(challenge) → proof</p>
-          </Show>
-        </Pane>
-        <div className="scene__wires">
-          <Show from={1}><Wire label="← challenge" /></Show>
-          <Show from={2}><Wire label="proof →" /></Show>
-        </div>
-        <Pane title="your server">
-          <Show from={1}><p>createChallenge()</p></Show>
-          <Show from={2}><p>verifyGhostProof(proof)</p></Show>
-          <Show from={3} className="verdict"><p>result.ok, same ghost</p></Show>
-          <p className="faint">users table: none</p>
-        </Pane>
-      </div>
+      <GhostScene />
     </Stage>
   );
 }

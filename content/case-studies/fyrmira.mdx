@@ -1,0 +1,49 @@
+---
+title: "Fyrmira: one schema, from firmware to app"
+name: Fyrmira
+order: 1
+date: 2026-12-25
+summary: "How I turned the plumbing every Bluetooth product rebuilds into a starter kit, and sold the founding licences before it was finished."
+pitch: "A source-code starter kit for Bluetooth products. Describe the device once, and the code that lets firmware and app talk is generated, docs included."
+proof: "Founding pre-sale sold out: 25 of 25 licences in each tier."
+role: Designed, built and sold it
+status: Pre-sale sold out, kit being finished
+stack: Zephyr, ESP-IDF, Expo, Next.js, TypeScript
+url: "https://www.fyrmira.dev"
+---
+
+## The problem
+
+Before a Bluetooth device does anything useful, it has to pair, get onto Wi-Fi, survive a dropped connection, take a firmware update and report in. Every team writes that again.
+
+The worst part is the protocol. One temperature reading is a struct in the firmware, a row in a GATT table, an offset in the app and a line in the docs. Four descriptions, kept in step by hand, until they aren’t.
+
+On each of the last two connected products behind Fyrmira, that plumbing took about a month.
+
+## What I did
+
+I designed the schema, wrote the compiler that reads it, and built the kit around it: reference firmware for Nordic and ESP32 chips, a companion app, a fleet dashboard and a factory script. Then I put up a page and sold it.
+
+## The decisions
+
+**Generate, don’t synchronise.** One YAML file describes the device. The C header, the Zephyr and NimBLE tables, the TypeScript client and the docs all come out of it, so there is nothing to keep in step.
+
+**Treat shipped devices as users.** A device in somebody’s house can’t be redeployed. `check` compares the schema in the field with the next one, and fails the release if the change would break a phone or a device already out there.
+
+**Test the bytes, not the types.** CI compares the C codecs with the TypeScript client byte for byte, in both directions, and runs the Zephyr tables on simulated Nordic chips. The NimBLE tables are built but not run, and the documentation says so.
+
+**Sell the code, not a service.** You pay once and own the repository. No fee per device, and nothing to migrate if I disappear.
+
+**Give the compiler away.** It is [open source under the MIT licence](/open-source/fyrmira-schema). You can try the central idea before paying for anything around it.
+
+## What came of it
+
+The founding pre-sale sold out: 25 of 25 licences in each of three tiers. The compiler is public and works on its own.
+
+The complete kit isn’t finished. Until it is, every buyer can have a full refund.
+
+## What I learned
+
+People will pay for the boring part. Nobody dreams of pairing, bonding and rollback, which is exactly why they would rather not write it.
+
+And selling before finishing only works if you say, on the page, that it isn’t finished.

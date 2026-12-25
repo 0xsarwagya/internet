@@ -4,14 +4,17 @@ const ATTENTION_SPAN_MS = 3200;
 const NOTHING = -1;
 const CALM_QUERY = "(prefers-reduced-motion: reduce)";
 
-export function useIsInView(target: RefObject<HTMLElement | null>): boolean {
+export function useIsInView(target: RefObject<HTMLElement | null>, minVisibleShare = 0): boolean {
   const [isInView, setIsInView] = useState(false);
   useEffect(() => {
     if (!target.current) return;
-    const observer = new IntersectionObserver(([entry]) => setIsInView(entry?.isIntersecting ?? false));
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry ? entry.isIntersecting && entry.intersectionRatio >= minVisibleShare : false),
+      { threshold: minVisibleShare },
+    );
     observer.observe(target.current);
     return () => observer.disconnect();
-  }, [target]);
+  }, [target, minVisibleShare]);
   return isInView;
 }
 
