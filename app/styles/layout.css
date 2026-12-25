@@ -88,8 +88,8 @@
     letter-spacing: -0.017em;
   }
 
-  /* The way to write in stays beside the name when the links need a row of their own. */
-  @media (max-width: 39.99rem) {
+  /* Contact sits beside the name when the links need a row of their own. Enlarged text leaves no room for it there. */
+  @media (min-width: 20rem) and (max-width: 39.99rem) {
     .site-header__inner {
       position: relative;
     }

@@ -12,7 +12,7 @@ import { ROLES, STUDIES } from "@/content/experience";
 import { getArchive, type Entry } from "./archive";
 import { getNotes, getWriting } from "./articles";
 import { getDoorways } from "./doorways";
-import { getCaseStudies, type CaseStudy } from "./case-studies";
+import { findCaseStudy, getCaseStudies, type CaseStudy } from "./case-studies";
 import { toPlainMarkdown } from "./markdown";
 import {
   BRAIN_LAYERS,
@@ -54,7 +54,7 @@ const madeList = () => underHeading("Everything else I’ve made", getEverything
 
 const caseStudyLine = ({ title, path, pitch, proof }: CaseStudy) => `- ${linkTo(title, path)}: ${pitch} ${proof}`;
 
-const caseStudyList = () => underHeading("Three to start with", getCaseStudies().map(caseStudyLine));
+const caseStudyList = (heading: string) => underHeading(heading, getCaseStudies().map(caseStudyLine));
 
 const careerText = () => `## Career\n\n${toPlainMarkdown(readBody(CAREER_FILE), CAREER_FILE)}`;
 
@@ -156,7 +156,7 @@ const PAGE_LISTINGS: Record<string, () => string> = {
     [
       whereaboutsList(),
       deskList(),
-      caseStudyList(),
+      caseStudyList("Three to start with"),
       careerText(),
       madeList(),
       latestList(),
@@ -166,7 +166,7 @@ const PAGE_LISTINGS: Record<string, () => string> = {
     ].join("\n\n"),
   about: photographList,
   me: linkList,
-  work: () => [caseStudyList(), experienceList()].join("\n\n"),
+  work: () => [caseStudyList("Case studies"), experienceList(), contactText()].join("\n\n"),
   "open-source": () => projectLines("open-source"),
   experiments: () => projectLines("experiment"),
   writing: () => entryList(["essay", "take", "note"]),
@@ -212,8 +212,13 @@ function articleDocuments(): SiteDocument[] {
   }));
 }
 
+const otherCaseStudies = (current: string) =>
+  getCaseStudies()
+    .filter(({ slug }) => slug !== current)
+    .map(caseStudyLine);
+
 function caseStudyDocuments(): SiteDocument[] {
-  return getCaseStudies().map(({ slug, path, title, summary, facts, url, date, body }) => ({
+  return getCaseStudies().map(({ slug, path, title, summary, pitch, facts, url, date, body }) => ({
     kind: "page",
     path,
     title,
@@ -224,13 +229,21 @@ function caseStudyDocuments(): SiteDocument[] {
       composeMarkdown(
         title,
         summary,
+        pitch,
         [...facts.map(({ label, detail }) => `- ${label}: ${detail}`), `- ${linkTo("The project", url)}`].join("\n"),
         toPlainMarkdown(body, `content/case-studies/${slug}.mdx`),
+        contactText(),
+        underHeading("The other two", otherCaseStudies(slug)),
       ),
   }));
 }
 
 const readBody = (filepath: string) => matter(readFileSync(filepath, "utf8"), {}).content;
+
+function caseStudyLink(slug: string): string {
+  const study = findCaseStudy(slug);
+  return study ? linkTo(`How ${study.name} was made, and what I got wrong`, study.path) : "";
+}
 
 function workshopDocuments(): SiteDocument[] {
   return getWorkshopProjects().flatMap((project) => {
@@ -243,7 +256,7 @@ function workshopDocuments(): SiteDocument[] {
       title,
       description,
       toMarkdown: () =>
-        composeMarkdown(name, description, toPlainMarkdown(readBody(landingFile), landingFile)),
+        composeMarkdown(name, description, toPlainMarkdown(readBody(landingFile), landingFile), caseStudyLink(slug)),
     };
     const demo: SiteDocument = {
       kind: "project",

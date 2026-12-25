@@ -26,7 +26,7 @@ I designed the protocol, wrote the browser and server libraries, and wrote the t
 
 **The key never leaves.** The browser makes an Ed25519 key pair and keeps the private half where JavaScript can use it but not read it. The server sends a challenge that works once, and the browser signs it.
 
-**Put the purpose inside the signature.** The audience and the action are part of the signed bytes. A proof made for one site is useless on another, and a login can’t approve a deletion.
+**Put the purpose inside the signature.** The audience and the action are part of the signed bytes. A proof made for one site is useless on another, and a server that checks the action won’t take a login as approval for a deletion.
 
 **No silent fallback.** A browser without Ed25519 gets a clear error, not a weaker scheme.
 
