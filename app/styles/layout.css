@@ -94,6 +94,10 @@
       position: relative;
     }
 
+    .site-header__links {
+      flex-basis: 100%;
+    }
+
     .site-header__links li:last-child {
       position: absolute;
       top: 0;

@@ -80,11 +80,11 @@ async function checkLeadProjects() {
   const [lead, everythingElse] = ["Three to start with", "Everything else I’ve made"].map(
     (heading) => home.split(`## ${heading}\n`)[1]?.split("\n## ")[0] ?? "",
   );
-  const slugs = [...lead.matchAll(/\/work\/([a-z-]+)\)/g)].map(([, slug]) => slug);
-  check(slugs.length === 3, `/: leads with ${slugs.length} projects`);
+  const studies = [...lead.matchAll(/^- \[([^:\]]+)[^\]]*\]\([^)]*\/work\/([a-z-]+)\)/gm)];
+  check(studies.length === 3, `/: leads with ${studies.length} projects`);
   check(everythingElse.includes("- ["), "/: lists nothing else");
-  for (const slug of slugs) {
-    check(!everythingElse.includes(`/open-source/${slug})`), `/: repeats ${slug}`);
+  for (const [, name, slug] of studies) {
+    check(!everythingElse.includes(`- [${name}](`), `/: repeats ${name}`);
     const study = await (await request(`/work/${slug}.md`)).text();
     check(study.includes("mailto:"), `/work/${slug}: Markdown lacks a way to write`);
   }

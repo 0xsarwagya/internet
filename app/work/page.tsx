@@ -38,12 +38,14 @@ export default function WorkPage() {
         <PageBody slug="work" components={{ a: LogoLink }} />
         <Section heading="Case studies">
           <ul className="grid gap-5">
-            {getCaseStudies().map(({ path, title, summary }) => (
+            {getCaseStudies().map(({ path, title, pitch, proof }) => (
               <li key={path}>
                 <Link href={path} className="text-link">
                   {title}
                 </Link>
-                <p>{summary}</p>
+                <p>
+                  {pitch} {proof}
+                </p>
               </li>
             ))}
           </ul>
