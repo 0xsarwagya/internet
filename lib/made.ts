@@ -1,4 +1,5 @@
 import { SHELF_ORDER, VENTURES } from "../content/ventures";
+import { getCaseStudies } from "./case-studies";
 import { getAllProjects, type Project } from "./projects";
 
 export type Made = { slug: string; title: string; kind: string; tagline: string; url: string };
@@ -12,6 +13,12 @@ const KIND_BY_SHELF: Readonly<Record<Project["shelf"], string>> = {
 function shelfPosition({ slug }: Made): number {
   const position = SHELF_ORDER.indexOf(slug);
   return position === -1 ? SHELF_ORDER.length : position;
+}
+
+/** The shelf without the projects a case study already covers. */
+export function getEverythingElseMade(): Made[] {
+  const toldInFull = new Set(getCaseStudies().map(({ slug }) => slug));
+  return getEverythingMade().filter(({ slug }) => !toldInFull.has(slug));
 }
 
 export function getEverythingMade(): Made[] {

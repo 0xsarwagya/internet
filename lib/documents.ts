@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import matter from "gray-matter";
 
 import { DESK_THINGS } from "../content/desk";
-import { FILM_PROFILE, PROFILES } from "../content/links";
+import { FILM_PROFILE, INVITATION, PROFILES } from "../content/links";
 import { FRAGMENTS } from "../content/fragments";
 import { PHOTOGRAPHS } from "../content/photography";
 import { ROLES, STUDIES } from "@/content/experience";
@@ -12,6 +12,7 @@ import { ROLES, STUDIES } from "@/content/experience";
 import { getArchive, type Entry } from "./archive";
 import { getNotes, getWriting } from "./articles";
 import { getDoorways } from "./doorways";
+import { getCaseStudies, type CaseStudy } from "./case-studies";
 import { toPlainMarkdown } from "./markdown";
 import {
   BRAIN_LAYERS,
@@ -21,7 +22,7 @@ import {
   describeTopic,
 } from "./adhd-brain";
 import { describeBridges, IDEAS } from "./nonlinear";
-import { getEverythingMade, type Made } from "./made";
+import { getEverythingElseMade, type Made } from "./made";
 import { getAllPages, HOME_SLUG } from "./pages";
 import { getAllProjects, getProjectsOnShelf, type Project } from "./projects";
 import { absoluteUrl } from "./seo/canonical";
@@ -49,7 +50,11 @@ const linkTo = (title: string, url: string) => `[${title}](${absoluteUrl(SITE, u
 
 const madeLine = ({ title, url, kind, tagline }: Made) => `- ${linkTo(title, url)} (${kind}): ${tagline}`;
 
-const madeList = () => ["## Things I’ve made", getEverythingMade().map(madeLine).join("\n")].join("\n\n");
+const madeList = () => underHeading("Everything else I’ve made", getEverythingElseMade().map(madeLine));
+
+const caseStudyLine = ({ title, path, pitch, proof }: CaseStudy) => `- ${linkTo(title, path)}: ${pitch} ${proof}`;
+
+const caseStudyList = () => underHeading("Three to start with", getCaseStudies().map(caseStudyLine));
 
 const careerText = () => `## Career\n\n${toPlainMarkdown(readBody(CAREER_FILE), CAREER_FILE)}`;
 
@@ -122,6 +127,9 @@ const brainNotes = () =>
     ...BRAIN_SOURCES.map(({ label, url }) => `- [${label}](${url})`),
   ].join("\n");
 
+const contactText = () =>
+  underHeading(INVITATION.heading, [`${INVITATION.text} [${SITE.person.email}](mailto:${SITE.person.email})`]);
+
 const whereaboutsLine = () => `${CURRENT_PLACE.city}, ${CURRENT_PLACE.country.name}`;
 
 function whereaboutsList(): string {
@@ -144,11 +152,21 @@ const linkList = () =>
 
 /** What a page's template adds below its text. */
 const PAGE_LISTINGS: Record<string, () => string> = {
-  [HOME_SLUG]: () => 
-    [whereaboutsList(), deskList(), madeList(), careerText(), latestList(), fragmentList(), sectionList()].join("\n\n"),
+  [HOME_SLUG]: () =>
+    [
+      whereaboutsList(),
+      deskList(),
+      caseStudyList(),
+      careerText(),
+      madeList(),
+      latestList(),
+      fragmentList(),
+      contactText(),
+      sectionList(),
+    ].join("\n\n"),
   about: photographList,
   me: linkList,
-  work: experienceList,
+  work: () => [caseStudyList(), experienceList()].join("\n\n"),
   "open-source": () => projectLines("open-source"),
   experiments: () => projectLines("experiment"),
   writing: () => entryList(["essay", "take", "note"]),
@@ -190,6 +208,24 @@ function articleDocuments(): SiteDocument[] {
         article.summary,
         `By ${SITE.person.name}, ${article.date}.`,
         toPlainMarkdown(article.body, `content/${article.kind}/${article.slug}.mdx`),
+      ),
+  }));
+}
+
+function caseStudyDocuments(): SiteDocument[] {
+  return getCaseStudies().map(({ slug, path, title, summary, facts, url, date, body }) => ({
+    kind: "page",
+    path,
+    title,
+    description: summary,
+    published: date,
+    updated: date,
+    toMarkdown: () =>
+      composeMarkdown(
+        title,
+        summary,
+        [...facts.map(({ label, detail }) => `- ${label}: ${detail}`), `- ${linkTo("The project", url)}`].join("\n"),
+        toPlainMarkdown(body, `content/case-studies/${slug}.mdx`),
       ),
   }));
 }
@@ -264,6 +300,7 @@ function documentsByPath(): ReadonlyMap<string, SiteDocument> {
   if (cachedDocuments) return cachedDocuments;
   const documents = [
     ...pageDocuments(),
+    ...caseStudyDocuments(),
     ...articleDocuments(),
     nonlinearDocument(),
     ...workshopDocuments(),
