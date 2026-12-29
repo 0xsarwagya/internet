@@ -1,4 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs"
+  "framework": "nextjs",
+  "routes": [
+    {
+      "src": "^/(?!_next/|api/|og(?:/|$)|oss-assets/|photography/).*$",
+      "transforms": [
+        { "type": "response.headers", "op": "append", "target": { "key": "vary" }, "args": "Accept" }
+      ],
+      "continue": true
+    }
+  ]
 }

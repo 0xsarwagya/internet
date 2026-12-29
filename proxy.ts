@@ -18,9 +18,6 @@ export const config = {
   ],
 };
 
-/** Vercel drops the configured Vary from prerendered pages, so the proxy names Next's own headers and Accept. */
-const PAGE_VARY = "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept";
-
 const refuseMethod = () =>
   problemResponse(
     {
@@ -39,7 +36,7 @@ export function proxy(request: NextRequest) {
     return READ_METHODS.includes(request.method) ? NextResponse.next() : refuseMethod();
   }
   if (!prefersMarkdown(request.headers.get("accept"))) {
-    return NextResponse.next({ headers: { Vary: PAGE_VARY } });
+    return NextResponse.next();
   }
   const markdownUrl = request.nextUrl.clone();
   markdownUrl.pathname = `/api/markdown${request.nextUrl.pathname}`;

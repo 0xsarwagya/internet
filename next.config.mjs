@@ -18,12 +18,6 @@ const nextConfig = {
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"] },
   redirects: async () => legacyRedirects(),
-  headers: async () => [
-    {
-      source: "/((?!_next/|api/|og(?:/|$)|oss-assets/|photography/).*)",
-      headers: [{ key: "Vary", value: "Accept" }],
-    },
-  ],
   rewrites: async () => [{ source: "/:path*.md", destination: "/api/markdown/:path*" }],
 };
 
