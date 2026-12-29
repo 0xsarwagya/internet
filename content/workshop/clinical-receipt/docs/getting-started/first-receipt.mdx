@@ -40,10 +40,13 @@ import {
 
 const key = await importVerificationKey(publicJwk);
 const report = await verifyReceipt(receipt, { keys: [key] });
-console.log(report.ok);
+console.log(report.trusted);
 ```
 
 `report.ok` is `true` only when the root recomputes, every event
-recomputes to its declared id, and every signature verifies. Warnings
+recomputes to its declared id, and no signature fails. It says nothing
+about who signed: an unsigned receipt can be `ok`. `report.trusted` is
+`true` only when the receipt is `ok` and a key you supplied signed it.
+Warnings
 (no external timestamp, self-attested key, timeline inconsistencies)
 show up separately — they are visible without being fatal.

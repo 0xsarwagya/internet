@@ -32,6 +32,8 @@ consumer that must not carry the recorder's code path.
   `MALFORMED_RECEIPT` on bad input.
 - `parseDisclosure(input)` — same, for disclosure packages.
 - `verifyReceipt(input, { keys? }): Promise<VerificationReport>`.
+  `report.ok` is integrity; `report.trusted` adds that a supplied key
+  signed it.
 - `verifyDisclosure(input, { keys? }): Promise<DisclosureVerificationReport>`.
 - `verifyInclusionProof(content, proof, root, receiptId)` — for direct
   proof verification.

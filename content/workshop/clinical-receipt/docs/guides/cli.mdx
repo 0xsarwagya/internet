@@ -9,23 +9,39 @@ The CLI ships as the `clinical-receipt` binary once the package is
 installed. It is a thin wrapper around the same verify surface a
 library caller uses.
 
+An unknown flag, a flag missing its value, or an extra argument exits
+`2` on every command. A file that is not valid JSON is named, never
+quoted.
+
 ## verify
 
 ```
-clinical-receipt verify receipt.json [--key public.jwk]... [--json]
+clinical-receipt verify receipt.json [--key <jwk|jwks.json>]... [--json]
 ```
 
-Exits `0` when the report is `ok`, `1` when integrity or a signature
-fails, `2` on bad arguments or unreadable input. Pass `--json` for the
-structured report.
+Exits `1` when integrity or a signature fails, `2` on bad arguments or
+unreadable input. What `0` means depends on `--key`:
+
+- With `--key`, the report is `trusted`: the receipt is intact and at
+  least one signature is by a supplied key. An unsigned receipt, or one
+  signed only by unknown keys, exits `1`.
+- Without `--key`, the report is `ok`: the receipt is intact. The output
+  says that no signer was checked.
+
+`--key` takes a single JWK or a JWKS file (`{ "keys": [...] }`). Keys in
+a set that are not usable Ed25519 or P-256 public keys are skipped, each
+with a note on stderr. A set with no usable key, including an empty one,
+exits `2`.
+
+Pass `--json` for the structured report.
 
 ## verify --disclosure
 
 ```
-clinical-receipt verify --disclosure package.json [--key public.jwk]...
+clinical-receipt verify --disclosure package.json [--key <jwk|jwks.json>]...
 ```
 
-Same exit-code convention; the report is a `DisclosureVerificationReport`
+Same `--key` and exit-code convention; the report is a `DisclosureVerificationReport`
 so it carries `disclosedEvents` and `disclosures.complete` in addition
 to the standard fields.
 
@@ -73,7 +89,7 @@ version ids are printed; resource bodies are not.
 
 ```
 clinical-receipt fhir verify receipt.json \
-  [--key public.jwk]... \
+  [--key <jwk|jwks.json>]... \
   [--resource <ref>=<path>]... \
   [--json]
 ```
@@ -81,9 +97,9 @@ clinical-receipt fhir verify receipt.json \
 Runs base receipt verification, then walks the FHIR events. For every
 `--resource <ref>=<path>` pair, canonicalizes the JSON at `<path>`
 under `fhir-json-r4@1` and reports `match`, `mismatch`, or
-`no-content-supplied` against the receipt's commitment. Exit `0`
-when the report is `ok`, `1` when integrity, signature, or FHIR
-commitment verification fails.
+`no-content-supplied` against the receipt's commitment. Exits `1`
+when integrity, signature, or FHIR commitment verification fails;
+`--key` works as it does for `verify`.
 
 The verifier is offline — it never contacts a FHIR server. Live
 store comparison (Layer 3 in the FHIR verification model) is a
