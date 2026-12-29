@@ -28,7 +28,7 @@ try {
 | `UNSUPPORTED`          | The runtime lacks something required for _this_ input: receiving a compressed artifact without DecompressionStream, or `receive()` with no argument outside a browser. |
 | `INVALID_HANDOFF`      | The input is not a handoff: fails the grammar, the length bound, base64url, or the envelope shape. Also bad options (`receiveUrl`, `limit`).                           |
 | `UNSUPPORTED_VERSION`  | The artifact declares a future protocol version (`ho2_`…) or uses reserved envelope flags. Usually means the sender runs a newer app.                                  |
-| `PAYLOAD_TOO_LARGE`    | State exceeds the create limit, or the artifact exceeds the hard cap. The message carries both numbers.                                                                |
+| `PAYLOAD_TOO_LARGE`    | State exceeds the create limit or the 1 MiB decode budget, or the artifact exceeds the hard cap. The message carries both numbers.                                     |
 | `ENCODING_FAILED`      | The state contains values JSON would silently corrupt — `NaN`, `Date`, `Map`, class instances, cycles — or compression itself failed.                                  |
 | `DECODING_FAILED`      | The payload is not valid UTF-8 JSON, or decompression exceeded the 1 MiB output budget (bomb defense).                                                                 |
 | `DECOMPRESSION_FAILED` | The compressed payload is not valid deflate-raw data — corruption or truncation in transit.                                                                            |

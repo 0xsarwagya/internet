@@ -1,6 +1,6 @@
 ---
 title: Rendering a QR code
-description: The artifact is the payload; the QR library is your choice.
+description: Render offer.url; the QR library is your choice.
 order: 1
 source: docs/guides/qr-codes.mdx
 ---
@@ -21,13 +21,14 @@ if (offer.qrFriendly) {
 ```
 
 Render `offer.url` (not the bare artifact) so any camera app opens the
-receive page directly — the scan _is_ the navigation.
+receive page directly — the scan _is_ the navigation. The bare artifact
+suits only apps with their own scanner, which can pass it to `receive()`.
 
 ## Making codes that actually scan
 
-- **Respect `qrFriendly`.** Past \~1,000 artifact characters, show a
-  copyable link instead. Dense codes fail quietly and users blame their
-  phones.
+- **Respect `qrFriendly`.** It measures the full `offer.url`, so a long
+  receive URL counts too. Past 1,000 characters, show a copyable
+  link instead. Dense codes fail quietly and users blame their phones.
 - **Render big and high-contrast.** On screens, 240px+ with black modules
   on white survives glare and cheap cameras; skip styling gimmicks.
 - **Medium error correction is plenty** for screen-to-camera. High EC
