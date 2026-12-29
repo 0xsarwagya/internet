@@ -14,6 +14,10 @@ The package has two entry points and zero dependencies:
   protection. Runs anywhere `globalThis.crypto` exists — Node 20+, Deno,
   Bun, and edge runtimes. Node 18.17+ works but 20+ is recommended.
 
+Both entry points are ES modules. `require()` loads them too, on Node
+versions that can require an ES module: 20.19+ and 22.12+. Older versions
+need `import`.
+
 ## Runtime requirements
 
 The browser side needs Web Crypto Ed25519 and IndexedDB — baseline in

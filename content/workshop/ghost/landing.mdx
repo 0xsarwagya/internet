@@ -34,7 +34,11 @@ const proof = await ghost.sign(challenge);
 // your server
 import { createChallenge, verifyGhostProof } from "@0xsarwagya/ghost/server";
 
-const challenge = createChallenge({ audience: "https://app.example", action: "login" });
+const challenge = await createChallenge({
+  audience: "https://app.example",
+  action: "login",
+  challengeStore: store,
+});
 const result = await verifyGhostProof(proof, {
   expectedAudience: "https://app.example",
   challengeStore: store,

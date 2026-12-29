@@ -235,7 +235,11 @@ function ProofSection({ ghost }: { ghost: Ghost }) {
   const prove = async () => {
     setBusy(true);
     try {
-      const challenge = createChallenge({ audience: AUDIENCE, action: "login" });
+      const challenge = await createChallenge({
+        audience: AUDIENCE,
+        action: "login",
+        challengeStore: storeRef.current,
+      });
       log(`challenge issued: nonce ${challenge.nonce.slice(0, 12)}… action "login"`);
       const proof = await ghost.sign(challenge);
       lastProofRef.current = proof;
@@ -331,9 +335,10 @@ function NotesSection({ ghost }: { ghost: Ghost }) {
     const text = draft.trim();
     if (text.length === 0) return;
     // Ownership is asserted with a real proof, not with local trust.
-    const challenge = createChallenge({
+    const challenge = await createChallenge({
       audience: AUDIENCE,
       action: "create-note",
+      challengeStore: storeRef.current,
       ghostId: ghost.id,
     });
     const proof = await ghost.sign(challenge);

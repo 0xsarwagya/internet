@@ -28,6 +28,8 @@ Your server issues a short-lived, single-use challenge:
 ```
 
 Every field is load-bearing. The `nonce` makes the challenge single-use.
+Your server records what it issued, so a challenge a client made up never
+verifies, however valid the signature.
 `audience` stops a proof harvested for one site being replayed against
 another. `action` scopes the proof to one intent — a "login" proof can
 never authorize "delete-account". `expiresAt` (epoch milliseconds) bounds
@@ -60,13 +62,14 @@ gets signed.
 ```
 
 The proof is self-contained — the public key travels inside it, so your
-server can verify the signature bytes directly. For recoverable Ghost IDs,
+server can verify the signature bytes directly. With a credential store,
 your server also checks that `credentialId` is active for `ghostId`; this
-is what lets a Ghost rotate credentials without becoming a new Ghost.
+is what lets a Ghost rotate credentials without becoming a new Ghost, and
+what makes revocation work. Recoverable Ghost IDs require one.
 
 <Callout type="warning">
   A cryptographically valid signature is not an authenticated request.
-  Expiry, audience, action, binding, and one-time nonce consumption are what
+  Expiry, audience, action, binding, and one-time use of an issued challenge are what
   turn a signature into a proof — and the verifier enforces all of them. See
   [verifying proofs](/ghost/docs/guides/server-verification).
 </Callout>
