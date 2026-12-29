@@ -1,13 +1,11 @@
 ---
 title: Verifying proofs on the server
-description: >-
-  verifyGhostProof, replay protection stores, and where Ghost deliberately
-  stops.
+description: 'verifyGhostProof, challenge stores, and where Ghost deliberately stops.'
 order: 1
 source: docs/guides/server-verification.mdx
 ---
 
-The server package is one verifier, one challenge factory, and one replay
+The server package is one verifier, one challenge factory, and one challenge
 store. It has no framework adapters and no runtime dependencies — it runs
 anywhere `globalThis.crypto` exists.
 
@@ -27,7 +25,7 @@ const credentials = new InMemoryGhostCredentialStore();
 
 // GET /ghost/challenge?action=login
 function challengeHandler(action: string) {
-  return createChallenge({ audience: AUDIENCE, action });
+  return createChallenge({ audience: AUDIENCE, action, challengeStore: store });
 }
 
 // POST /ghost/verify
@@ -49,8 +47,8 @@ async function verifyHandler(body: unknown) {
 
 `verifyGhostProof` returns a discriminated union — `{ ok: true, ghostId,
 credentialId, publicKey, action }` or `{ ok: false, code, message }`. It
-throws only for your own misconfiguration (missing store or audience),
-never for hostile input.
+throws only for your own misconfiguration (missing store or audience, or a
+challenge store without `issue()`), never for hostile input.
 
 ## What the verifier enforces, in order
 
@@ -59,37 +57,65 @@ never for hostile input.
 3. Audience (`AUDIENCE_MISMATCH`) and action.
 4. Identity binding — the challenge's `ghostId` and your `expectedGhostId`.
 5. The credential ID matches the public key, and the credential is active
-   for the Ghost when the Ghost ID is stable.
+   in your credential store. Without a store, only key-derived Ghost IDs
+   pass.
 6. The Ed25519 signature over the canonical bytes.
-7. Nonce consumption, last (`CHALLENGE_REUSED`) — so a failed proof never
-   burns an unused challenge.
+7. Challenge consumption, last (`CHALLENGE_REUSED`) — your server issued
+   exactly this challenge and it is unused. A failed proof never burns an
+   unused challenge.
 
-## Replay stores
+## Credential stores
+
+When you pass a `credentialStore`, it decides for every Ghost ID. A
+credential that is revoked, superseded, or simply not registered is refused
+with `INVALID_SIGNATURE`, including for legacy Ghost IDs derived from the
+public key. Register a credential before you verify against the store.
+
+Without a `credentialStore`, key-derived Ghost IDs verify on their own and
+stable Ghost IDs are refused.
+
+## Challenge stores
+
+`createChallenge` records each challenge it issues, and `verifyGhostProof`
+accepts only a recorded one. Give both the same store. The store sees an
+opaque key, a digest of every signed field, so finding the key means the
+nonce, audience, action, expiry, and Ghost ID all match.
 
 `InMemoryChallengeStore` is correct for a single process: one `Map`, atomic
-consume, lazy sweep of expired nonces.
+consume, lazy sweep of expired challenges.
 
 <Callout type="warning">
   In-memory state does not survive restarts and is not shared between
   instances. Behind a load balancer, implement `ChallengeStore` against
-  shared storage. The contract is one method.
+  shared storage. The contract is two methods.
 </Callout>
 
 ```ts
 import type { ChallengeStore } from "@0xsarwagya/ghost/server";
 
-// Redis: SET NX with expiry is exactly a one-time nonce.
 const redisStore: ChallengeStore = {
-  async consume(nonce, expiresAt) {
+  async issue(challengeKey, expiresAt) {
     const ttlMs = Math.max(1, expiresAt - Date.now());
-    const set = await redis.set(`ghost:nonce:${nonce}`, "1", "PX", ttlMs, "NX");
-    return set === "OK";
+    await redis.set(`ghost:challenge:${challengeKey}`, "1", "PX", ttlMs);
+  },
+  // DEL is atomic and returns how many keys it removed: only one caller gets 1.
+  async consume(challengeKey) {
+    return (await redis.del(`ghost:challenge:${challengeKey}`)) === 1;
   },
 };
 ```
 
-A database row with a unique constraint on the nonce works the same way:
-insert succeeds → consumed; conflict → replay.
+A database table works the same way: insert a row on issue, then
+`DELETE … WHERE challenge_key = $1 AND expires_at > now()`. One row deleted
+→ consumed; none → refused.
+
+Do not read first and delete after: two requests can both pass the read.
+Remembering only used nonces is not enough either, because a client can
+invent a nonce you have never seen. A store without `issue()` throws a
+`GhostError` instead of verifying.
+
+Each issued challenge takes space until it is used or expires, so rate-limit
+the endpoint that issues them.
 
 ## Where Ghost stops
 

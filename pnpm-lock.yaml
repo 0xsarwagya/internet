@@ -16,7 +16,7 @@ importers:
         version: https://codeload.github.com/0xsarwagya/durable-local/tar.gz/23c788e9d2ff4a80ea21ebeae1d9656c72dcc8a9
       '@0xsarwagya/ghost':
         specifier: github:0xsarwagya/ghost
-        version: https://codeload.github.com/0xsarwagya/ghost/tar.gz/4dfbef526c09631ba94d3b54bc2f446c523502a7
+        version: https://codeload.github.com/0xsarwagya/ghost/tar.gz/3be59e0f829b534f639ff6df4f1b73fb7fef4f86
       '@0xsarwagya/handoff':
         specifier: github:0xsarwagya/handoff
         version: https://codeload.github.com/0xsarwagya/handoff/tar.gz/aafe44712e6f2bc7662bccb753f6e2df2ba85e66
@@ -657,9 +657,9 @@ packages:
     resolution: {tarball: https://codeload.github.com/0xsarwagya/durable-local/tar.gz/a5461b93df9ea0aa692ffa4295adc21aa3fcff92}
     version: 0.1.0
 
-  '@0xsarwagya/ghost@https://codeload.github.com/0xsarwagya/ghost/tar.gz/4dfbef526c09631ba94d3b54bc2f446c523502a7':
-    resolution: {tarball: https://codeload.github.com/0xsarwagya/ghost/tar.gz/4dfbef526c09631ba94d3b54bc2f446c523502a7}
-    version: 0.1.0
+  '@0xsarwagya/ghost@https://codeload.github.com/0xsarwagya/ghost/tar.gz/3be59e0f829b534f639ff6df4f1b73fb7fef4f86':
+    resolution: {tarball: https://codeload.github.com/0xsarwagya/ghost/tar.gz/3be59e0f829b534f639ff6df4f1b73fb7fef4f86}
+    version: 0.2.0
 
   '@0xsarwagya/ghost@https://codeload.github.com/0xsarwagya/ghost/tar.gz/b1172bd8c418b44928b8c760026ea521b9da2313':
     resolution: {tarball: https://codeload.github.com/0xsarwagya/ghost/tar.gz/b1172bd8c418b44928b8c760026ea521b9da2313}
@@ -3174,7 +3174,7 @@ snapshots:
 
   '@0xsarwagya/durable-local@https://codeload.github.com/0xsarwagya/durable-local/tar.gz/a5461b93df9ea0aa692ffa4295adc21aa3fcff92': {}
 
-  '@0xsarwagya/ghost@https://codeload.github.com/0xsarwagya/ghost/tar.gz/4dfbef526c09631ba94d3b54bc2f446c523502a7': {}
+  '@0xsarwagya/ghost@https://codeload.github.com/0xsarwagya/ghost/tar.gz/3be59e0f829b534f639ff6df4f1b73fb7fef4f86': {}
 
   '@0xsarwagya/ghost@https://codeload.github.com/0xsarwagya/ghost/tar.gz/b1172bd8c418b44928b8c760026ea521b9da2313': {}
 

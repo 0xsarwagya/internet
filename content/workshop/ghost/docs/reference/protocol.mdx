@@ -91,10 +91,11 @@ implementation can be audited against these bytes.
 ```
 
 Verifiers MUST recompute the credential ID from `publicKey` and reject on
-mismatch, MUST validate expiry/audience/action/binding, and MUST consume
-the nonce at most once. For stable Ghost IDs, verifiers MUST also check
-that the credential is active for the Ghost. A valid signature alone
-authenticates nothing.
+mismatch, MUST validate expiry/audience/action/binding, MUST accept only
+challenges they issued with exactly these fields, and MUST consume each one
+at most once. For stable Ghost IDs, and for any Ghost ID when a credential
+registry is in use, verifiers MUST also check that the credential is active
+for the Ghost. A valid signature alone authenticates nothing.
 
 ## Recovery record
 
