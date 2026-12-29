@@ -40,7 +40,8 @@ protocol this build cannot honor.
 
 URL-safe, case-sensitive, no padding. Decoders MUST bound input length
 (32,768 chars) before parsing, and MUST enforce a decompression output
-budget (1 MiB) while inflating — never after.
+budget (1 MiB) while inflating — never after. Encoders MUST NOT encode
+state that serializes to more than that budget.
 
 ## URL form
 
@@ -81,7 +82,7 @@ protocol v1.
 | `UNSUPPORTED`          | Compressed artifact in a runtime without DecompressionStream; no location to read in a non-browser receive. |
 | `INVALID_HANDOFF`      | Input fails the grammar, bounds, base64url, or envelope shape; bad options.                                 |
 | `UNSUPPORTED_VERSION`  | `ho2_`+ artifacts, or reserved envelope flags.                                                              |
-| `PAYLOAD_TOO_LARGE`    | State over the create limit, or artifact over the hard cap.                                                 |
+| `PAYLOAD_TOO_LARGE`    | State over the create limit or the 1 MiB decode budget, or artifact over the hard cap.                      |
 | `ENCODING_FAILED`      | State contains values JSON would corrupt; compression failed.                                               |
 | `DECODING_FAILED`      | Payload is not valid UTF-8 JSON, or inflates past the output budget.                                        |
 | `DECOMPRESSION_FAILED` | Compressed payload is not valid deflate-raw data.                                                           |

@@ -13,6 +13,10 @@ JSON — every browser, Node 18+, Deno, Bun, workers. The browser
 conveniences (`createHandoff`, fragment reading) additionally use
 `location` and `history` where available.
 
+The package is an ES module. `require("@0xsarwagya/handoff")` works in Node
+versions that can load ES modules through `require()` — 20.19+ and 22.12+.
+Older versions need `import`.
+
 ## Runtime requirements
 
 Compression uses the Compression Streams API — baseline in Chromium,

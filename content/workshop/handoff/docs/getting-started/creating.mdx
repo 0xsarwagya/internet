@@ -22,16 +22,17 @@ const offer = await handoff.create({
 The offer is everything you need to move the state:
 
 ```ts
-offer.url;        // https://app.example/receive#handoff=ho1_…
-offer.artifact;   // the bare ho1_… string — render it as a QR code
+offer.url;        // https://app.example/receive#handoff=ho1_… — render it as a QR code
+offer.artifact;   // the bare ho1_… string, for apps with their own scanner
 offer.size;       // serialized state size in bytes
-offer.qrFriendly; // true while the artifact will scan reliably
+offer.qrFriendly; // true while offer.url will scan reliably
 offer.transport;  // "inline" — the state travels inside the artifact
 ```
 
-Show `offer.url` as a link, copy it to the clipboard, or render
-`offer.artifact` as a QR code — those are three representations of the
-same transfer, not three transports.
+Show `offer.url` as a link, copy it to the clipboard, or render it as a
+QR code — those are three representations of the same transfer, not three
+transports. A phone camera cannot open the bare `offer.artifact` as a link;
+use it only when your own app does the scanning.
 
 <Callout type="warning">
   The artifact is the capability. Anyone with the complete link or QR
@@ -49,10 +50,13 @@ generating an artifact nothing can scan:
 await handoff.create(bigState, { limit: 16384 }); // explicit opt-up
 ```
 
-`offer.qrFriendly` flips false past \~1,000 artifact characters — links
-still work fine there, but cameras stop cooperating. See
-[size limits](/handoff/docs/concepts/size-limits) for the physical
-reality behind the numbers.
+A `limit` above 1 MiB has no extra effect: that is the most state a
+receiver will decode, so `create` refuses anything bigger.
+
+`offer.qrFriendly` flips false once `offer.url` passes 1,000 characters,
+receive URL included — links still work fine there, but cameras stop
+cooperating. See [size limits](/handoff/docs/concepts/size-limits) for the
+physical reality behind the numbers.
 
 ## What state can travel
 
