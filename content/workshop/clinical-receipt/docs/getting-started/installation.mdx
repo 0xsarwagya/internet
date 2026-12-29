@@ -10,6 +10,9 @@ source: docs/getting-started/installation.mdx
 Node ≥ 20 is required — the package uses Web Crypto's Ed25519 primitives
 and the newer `Uint8Array<ArrayBuffer>` typing.
 
+ES modules only. `require()` works where Node can load ES modules with
+it unflagged: 20.19+, 22.12+, and 24+. Older versions need `import`.
+
 Two entry points:
 
 ```ts

@@ -34,7 +34,9 @@ const report = await verifyDisclosure(pkg, { keys: [key] });
 
 The report says which events were disclosed, whether they thread the
 claimed root, whether the leaf list rebuilds it byte-for-byte
-(`complete: true`), and whether the signatures endorse it.
+(`complete: true`), and whether the signatures endorse it. A leaf list
+that does not rebuild the root makes `ok` and `trusted` `false`; leaving
+events out, redacting them, or omitting the list does not.
 
 ## The mode-downgrade rule
 

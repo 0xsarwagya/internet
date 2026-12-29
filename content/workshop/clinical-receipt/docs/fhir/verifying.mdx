@@ -16,7 +16,9 @@ recomputation, signature verification. Answers **did the committed
 record change?** Zero network. Handled by the same code that ships in
 `@0xsarwagya/clinical-receipt/verify`.
 
-Failure surfaces in `report.integrity`.
+Failure surfaces in `report.integrity`. Pass `keys` to learn who signed:
+`report.trusted` is `true` only when `report.ok` is `true` and a supplied
+key signed the receipt.
 
 ## Layer 2 — FHIR commitment integrity
 
@@ -26,7 +28,7 @@ Zero network. Answers **do the resources I already hold match the
 digests the receipt pinned?**
 
 ```ts
-import { verifyFHIR } from "@0xsarwagya/clinical-receipt/verify";
+import { verifyFHIR } from "@0xsarwagya/clinical-receipt/fhir";
 
 const patient = await hospitalArchive.load("Patient/123");
 const report = await verifyFHIR(receipt, {

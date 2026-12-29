@@ -14,14 +14,27 @@ and recomputes every hash from those inputs.
 import { verifyReceipt } from "@0xsarwagya/clinical-receipt/verify";
 
 const report = await verifyReceipt(receipt, { keys: [key] });
-if (report.ok) {
-  // integrity + every signature verified
+if (report.trusted) {
+  // the record is intact, and a key you supplied signed it
+} else if (report.ok) {
+  // intact, but no key you supplied signed it — see report.signatures
 } else {
   for (const failure of report.integrity.events.failed) {
     console.log(failure.index, failure.reason);
   }
 }
 ```
+
+`ok` answers **did the record change?** An unsigned receipt, or one an
+attacker signed with their own embedded key, is still `ok`. `trusted`
+answers **did a key I supplied sign it?** It is `true` only when `ok` is
+`true` and at least one signature is `verified`. It never means the
+record is true.
+
+One trusted signature is enough: a signature by an unknown key beside it
+does not remove trust, and stays visible in `report.signatures`. A
+signature that fails makes both fields `false`. To require every signer,
+check that each entry in `report.signatures` is `verified`.
 
 The report is structured — never a bare boolean. `integrity`,
 `signatures`, `disclosures`, `timeline`, `reproducibility`, and
@@ -31,14 +44,18 @@ that matter to them.
 ## At the shell
 
 ```
-clinical-receipt verify receipt.json
+clinical-receipt verify receipt.json --key public.jwk
 ```
 
 Exit codes:
 
-- `0` — everything verified.
-- `1` — a claim failed (bad root, bad signature, wrong proof).
+- `0` — the receipt is intact and, when `--key` is given, trusted.
+- `1` — a claim failed (bad root, bad signature, wrong proof), or
+  `--key` was given and no supplied key signed the receipt.
 - `2` — could not run the command (bad args, malformed input).
+
+Without `--key`, exit `0` covers integrity only, and the output says
+that no signer was checked.
 
 `--json` swaps human-readable output for the structured report.
 
