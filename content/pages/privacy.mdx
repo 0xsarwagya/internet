@@ -2,7 +2,7 @@
 title: Privacy
 heading: Privacy
 description: What sarwagya.wtf records when you visit, which companies process it, and how to switch it off.
-updated: 2026-12-24
+updated: 2027-01-01
 ---
 
 This is a personal site. There are no accounts, no forms, no advertising and nothing for sale. It does measure visits, and this page says how.
@@ -11,13 +11,17 @@ This is a personal site. There are no accounts, no forms, no advertising and not
 
 The site uses [PostHog](https://posthog.com/privacy) for analytics. It records the pages you open, the links and buttons you click, the site you came from, and general facts about your browser and device. It may also record how a visit moves through a page. PostHog stores an identifier in your browser so that two visits can be recognised as the same browser.
 
+It also uses [Umami](https://umami.is), which I host myself on [Railway](https://railway.com/legal/privacy). Umami records the address and title of each page you open, the site you came from, your browser’s language and the size of your screen. Its scripts store nothing in your browser.
+
+Umami records some visits in more detail. About 15% are saved as session replays, which show the page, your pointer, your clicks and your scrolling for up to five minutes. About 15% count towards heatmaps, which show where people click and how far they scroll. Anything you type into a field is masked before it is sent. Other text on the page is not masked, including anything a demo prints back.
+
 The site is hosted by [Vercel](https://vercel.com/legal/privacy-policy), which processes your IP address and request details to deliver pages and to stop abuse.
 
 If you choose the light or dark theme, your browser remembers that choice. It is not sent anywhere.
 
 ## How to switch it off
 
-Turn on **Do Not Track** in your browser and PostHog records nothing here. Blocking scripts works too, and every page still reads normally without them.
+Turn on **Do Not Track** in your browser and neither PostHog nor Umami loads here, so neither records anything. Blocking scripts works too, and every page still reads normally without them.
 
 ## If you write to me
 
