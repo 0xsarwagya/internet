@@ -21,6 +21,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={FONT_VARIABLES} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: APPLY_CHOSEN_THEME }} />
+        <script
+          defer
+          src="https://umami-production-2452a0be.up.railway.app/script.js"
+          data-website-id="653e877f-06b3-4d8d-8846-a2f56640629a"
+        />
+        <script
+          defer
+          src="https://umami-production-2452a0be.up.railway.app/recorder.js"
+          data-website-id="653e877f-06b3-4d8d-8846-a2f56640629a"
+        />
       </head>
       <body>
         <a href="#main" className="skip-link">
